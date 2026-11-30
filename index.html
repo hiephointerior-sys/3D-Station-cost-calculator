@@ -1,190 +1,475 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#172554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="3D Cost"><meta name="mobile-web-app-capable" content="yes"><title>3D Print Cost Calculator</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>3D Print Business Manager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dbe2ea;--blue:#1d4ed8;--navy:#172554;--green:#15803d;--red:#b91c1c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100vw - 1200px)/2));display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:#cbd5e1;font-size:13px}.wrap{max-width:1200px;margin:auto;padding:18px}
-nav{display:flex;gap:8px;overflow:auto;padding-bottom:12px}.tab{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;white-space:nowrap;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
-h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 9px;color:var(--muted)}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;font-weight:700;color:#475569}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:white;font:inherit;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
-button,.button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:#fff;cursor:pointer}.secondary{background:#e2e8f0;color:#1e293b}.danger{background:#fee2e2;color:#991b1b}.small{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:#f8fafc;border:1px solid var(--line);padding:13px;border-radius:12px;min-width:0}.metric .label{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:clamp(16px,2vw,22px);margin-top:4px;overflow-wrap:anywhere}.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted)}.note{background:#eff6ff;color:#1e40af;padding:11px;border-radius:10px;font-size:13px;margin-top:12px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}td.num,th.num{text-align:right;white-space:nowrap}.tablewrap{overflow-x:auto}.empty{text-align:center;color:var(--muted);padding:25px}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:25px 10px}
-@media(max-width:800px){.span-8,.span-7,.span-6,.span-5,.span-4,.span-3{grid-column:span 12}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px}.card{padding:14px}}
-@media(max-width:420px){.fieldgrid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}header{padding:15px}.tab{padding:9px 11px}}
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#26364c;--text:#e8eef7;--muted:#93a4ba;--blue:#62a7ff;--cyan:#55d6c2;--gold:#f3bd69;--red:#ff7b86;--green:#69d5a4;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#1a3151 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:#0d1726;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#70b5ff,#9b7aff);display:grid;place-items:center;color:#071322;font-size:21px;font-weight:900;box-shadow:0 8px 25px #4c8dd844}.brand strong{display:block;letter-spacing:.08em;font-size:13px}.brand small{color:var(--muted);font-size:10px;letter-spacing:.12em}
+.nav{display:grid;gap:6px}.nav button{border:1px solid transparent;background:transparent;color:#aebbd0;text-align:left;padding:11px 12px;border-radius:12px;display:flex;align-items:center;gap:11px}.nav button:hover{background:#17263a;color:white}.nav button.active{background:linear-gradient(90deg,#1d4168,#1a2d46);border-color:#31547b;color:#fff}.nav .ico{width:22px;text-align:center;font-size:16px}
+.side-note{margin-top:auto;border:1px solid var(--line);background:#111f31;border-radius:14px;padding:13px;color:var(--muted);font-size:11px}.side-note b{display:block;color:var(--cyan);font-size:12px;margin-bottom:4px}
+main{min-width:0;padding:26px clamp(16px,3vw,42px) 48px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}.topbar h1{font-size:25px;line-height:1.2;margin:4px 0}.sub{color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #38506d;background:#1b2b40;color:var(--text);border-radius:10px;padding:9px 13px;font-weight:650}.btn:hover{filter:brightness(1.13)}.btn.primary{background:linear-gradient(120deg,#3489e6,#6d8fff);border-color:transparent;color:white}.btn.success{background:#163d38;border-color:#286c5f;color:#8ce7c9}.btn.warn{background:#493622;border-color:#795a35;color:#ffd79c}.btn.danger{background:#462630;border-color:#79404c;color:#ffadb5}.btn.small{padding:6px 9px;font-size:12px}
+.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:linear-gradient(160deg,#152338,#111b2b);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0;box-shadow:0 12px 30px #00000012}.card h3{margin:0 0 5px;font-size:13px;color:#c3d0e0}.metric{font-size:24px;font-weight:800;letter-spacing:-.03em}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.gold{color:var(--gold)}
+.cols{grid-template-columns:1.15fr .85fr}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.section-head h2{font-size:17px;margin:0}.section-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #24344a;font-size:12px;white-space:nowrap}th{color:#9eb1c9;background:#142237;font-weight:700}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.field{display:grid;gap:5px;min-width:0}.field label{font-size:12px;color:#b9c8da;font-weight:650}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #334760;background:#0d1929;color:var(--text);border-radius:9px;padding:10px 11px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #62a7ff20}.field textarea{min-height:80px;resize:vertical}.field small{color:var(--muted);font-size:10px}
+.panel-title{font-size:15px;font-weight:750;margin:0 0 13px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 8px;font-size:10px;background:#1b3046;color:#9fc8f8;border:1px solid #2c4968}.pill.green{background:#153a34;color:#8de6c9;border-color:#276455}.pill.gold{background:#3b3020;color:#f4d093;border-color:#65512f}
+.notice{border:1px solid #67512d;background:#302819;color:#f4d49b;border-radius:12px;padding:12px;font-size:12px}.notice.info{border-color:#315577;background:#142a40;color:#b9d9fa}.notice.success{border-color:#28634f;background:#14342e;color:#a4e8ce}
+.kpi-line{height:8px;background:#25364d;border-radius:20px;overflow:hidden;margin:10px 0}.kpi-line span{display:block;height:100%;background:linear-gradient(90deg,#4d9fff,#5cd9c2);border-radius:20px}
+.bar-list{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:120px 1fr 100px;align-items:center;gap:10px;font-size:11px}.bar{height:9px;background:#26364c;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#438fe6,#62d2c3)}
+.color-row{display:grid;grid-template-columns:1.2fr .8fr .8fr auto;gap:8px;align-items:end;margin-bottom:8px}.color-row input{min-width:0}.accessory-row,.packaging-row{grid-template-columns:1.35fr .55fr .9fr auto}.accessory-row .field label,.packaging-row .field label{min-height:18px}.accessory-panel{margin:18px 0 16px;padding:14px;border:1px solid #4777a5;border-radius:14px;background:linear-gradient(145deg,#172f49,#112235)}.accessory-panel .section-head{margin:0 0 10px}.accessory-panel h2{color:#9bcaff}.accessory-hint{font-size:11px;color:#b7cde4;margin:0 0 10px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.result{background:#0d1b2b;border:1px solid #2b4059;border-radius:12px;padding:12px}.result small{display:block;color:var(--muted);font-size:10px}.result b{display:block;font-size:17px;margin-top:4px}
+.chat{display:flex;flex-direction:column;gap:12px}.chat-log{height:330px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1726;padding:14px;display:flex;flex-direction:column;gap:10px}.bubble{max-width:90%;padding:10px 12px;border-radius:12px;font-size:12px;white-space:pre-wrap}.bubble.user{align-self:flex-end;background:#1d4773}.bubble.ai{align-self:flex-start;background:#1a2a3d;border:1px solid #30465f}.chat-input{display:grid;grid-template-columns:1fr auto;gap:8px}.chat-input input{width:100%;background:#0d1929;border:1px solid #334760;border-radius:10px;color:white;padding:12px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #334760;border-radius:12px}.hidden{display:none!important}
+.footer-note{margin-top:18px;color:#75869b;font-size:10px;text-align:center}
+@media(max-width:1000px){.app{grid-template-columns:205px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}.sidebar{position:sticky;z-index:5;top:0;height:auto;padding:9px 10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}.brand{padding:0 5px}.brand-mark{width:34px;height:34px}.brand strong{font-size:11px}.brand small{font-size:9px}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.nav button{white-space:nowrap;padding:8px 10px;font-size:11px}.nav .ico{width:auto}.side-note{display:none}main{padding:18px 13px 34px}.topbar{align-items:flex-start}.topbar h1{font-size:20px}.top-actions{justify-content:flex-end}.top-actions .btn{padding:7px 9px;font-size:11px}.stats{gap:9px}.card{padding:13px}.metric{font-size:19px}.form-grid,.form-grid.three{grid-template-columns:1fr 1fr}.color-row{grid-template-columns:1fr 1fr}.accessory-row,.packaging-row{grid-template-columns:1fr 1fr}.result-grid{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:85px 1fr 75px}.chat-log{height:280px}}
+@media(max-width:420px){.form-grid,.form-grid.three{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr}.topbar{display:block}.top-actions{margin-top:12px;justify-content:flex-start}}
 
-/* Visual refresh: compact inputs, strong price hierarchy, mobile friendly */
-:root{--bg:#eef2f7;--card:#fff;--ink:#152238;--muted:#64748b;--line:#d8e1ed;--blue:#2457d6;--navy:#101f43;--green:#087443;--red:#b42318}
-body{background:linear-gradient(180deg,#edf3fb 0,#f7f9fc 260px);color:var(--ink)}
-header{background:linear-gradient(120deg,#101f43,#1d3b70);box-shadow:0 8px 24px #10254b20}
-.wrap{max-width:1320px;padding:20px}
-nav{position:sticky;top:0;z-index:5;background:#f4f7fbec;backdrop-filter:blur(12px);padding:10px 0 14px}
-.tab{box-shadow:0 2px 5px #10254b08}.tab.active{box-shadow:0 5px 12px #2457d633}
-.card{border-radius:18px;box-shadow:0 5px 20px #12284a0a;padding:20px}
-.card h2{font-size:17px;letter-spacing:-.02em;color:#16294a}
-.fieldgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.field label{font-size:12px;color:#42526b;line-height:1.35}
-.field input,.field select,.field textarea{border-color:#cbd6e5;border-radius:10px;padding:11px 12px;background:#fbfdff}
-.field input:focus,.field select:focus{outline:3px solid #dbeafe;border-color:#4776e6}
-.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.metric{border-radius:14px;padding:15px;background:#f8fafc}
-.metric .label{font-weight:650;line-height:1.35}
-.metric strong{font-size:clamp(17px,1.7vw,24px);letter-spacing:-.03em}
-/* Highlight the final selling-price cards */
-.metric:has(#priceOut),.metric:has(#retailPriceOut),.metric:has(#wholesalePriceOut){background:linear-gradient(145deg,#eaf2ff,#f4f7ff);border:1px solid #b8cdfd;box-shadow:inset 0 0 0 1px #fff}
-.metric:has(#priceOut) strong,.metric:has(#retailPriceOut) strong,.metric:has(#wholesalePriceOut) strong{color:#1748b5;font-size:clamp(20px,2.1vw,29px)}
-.metric:has(#costOut){background:#f0fdf4;border-color:#b7e4c7}.metric:has(#profitOut){background:#ecfdf5;border-color:#a7e5c5}
-.price-banner{background:linear-gradient(120deg,#163b8c,#2457d6);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 12px 26px #2457d62b}
-.price-banner .eyebrow{font-size:12px;color:#dbeafe;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
-.price-banner strong{display:block;font-size:clamp(28px,4vw,42px);line-height:1.15;margin:7px 0;letter-spacing:-.04em;overflow-wrap:anywhere}
-.price-banner p{margin:0;color:#dbeafe;font-size:13px}
-.section-kicker{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6b7b94;margin-bottom:8px}
-.input-hub{border:1px solid #cbd9ef;background:linear-gradient(180deg,#fff,#f9fbff)}
-.input-hub h2{font-size:19px}
-.labor-choice{background:#f1f5f9;border:1px solid #dbe3ef;border-radius:13px;padding:13px;margin:12px 0}
-.labor-choice .fieldgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.note{border:1px solid #dbeafe;background:#eff6ff;border-radius:12px}
-button{transition:transform .12s ease,box-shadow .12s ease}button:active{transform:translateY(1px)}
-@media(max-width:800px){.wrap{padding:10px}.card{padding:14px}.fieldgrid,.labor-choice .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}nav{top:0}.price-banner{padding:17px}}
-@media(max-width:460px){.fieldgrid,.labor-choice .fieldgrid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.metric strong{font-size:17px}header{align-items:flex-start}header>div:last-child{display:flex;gap:6px;flex-wrap:wrap}.price-banner strong{font-size:29px}}
+/* Web Online account and sync */
+#accountBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:10px 12px;border:1px solid #2b4059;border-radius:12px;background:#101d2e;font-size:12px}
+#syncBadge{padding:4px 9px;border-radius:999px;background:#24354b;color:#c5d7ec;font-weight:700}
+#authGate{position:fixed;inset:0;z-index:9999;background:rgba(5,10,18,.88);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;overflow:auto}
+#authGate.hidden{display:none!important}.auth-card{width:min(620px,100%);background:#132136;border:1px solid #34506f;border-radius:20px;padding:24px;box-shadow:0 24px 80px #0008}.auth-card h2{margin:0 0 7px;font-size:22px}.auth-card p{color:#a8bad0;font-size:13px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-card .field{margin:10px 0}.auth-card .field input{width:100%}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.auth-note{font-size:11px!important;color:#9db0c7!important;line-height:1.5}.auth-error{color:#ffabb5!important;min-height:18px}.migration-actions{display:grid;gap:10px;margin-top:16px}.migration-actions button{text-align:left;padding:13px}.migration-actions button b{display:block}.migration-actions button small{display:block;color:#b2c2d5;margin-top:4px;font-weight:400}
+@media(max-width:600px){.auth-card{padding:18px}.auth-grid{grid-template-columns:1fr}#accountBar{font-size:11px}}
 
-.product-image-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;padding:14px;background:#f7faff;border:1px dashed #b9c9e2;border-radius:15px;margin:10px 0 16px}
-.product-image-preview{width:150px;height:125px;border-radius:12px;background:#eaf0f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:hidden;color:#718096;text-align:center;border:1px solid #d7e1ef}
-.product-image-preview span{font-size:28px}.product-image-preview small{font-size:11px}.product-image-preview img{width:100%;height:100%;object-fit:contain;background:white}
-.product-image-controls{min-width:0}.cost-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.cost-chart-card{min-width:0}.chart-layout{display:grid;grid-template-columns:minmax(160px,1fr) minmax(150px,1fr);align-items:center;gap:10px}.chart-layout canvas{width:100%;max-width:300px;height:auto;display:block;margin:auto}.cost-legend{display:flex;flex-direction:column;gap:9px}.legend-item{display:grid;grid-template-columns:10px minmax(0,1fr);gap:8px;font-size:12px;align-items:start}.legend-dot{width:10px;height:10px;border-radius:3px;margin-top:3px}.legend-item strong{display:block;font-size:12px}.legend-item small{display:block;color:var(--muted);margin-top:1px}.cost-summary{display:flex;flex-direction:column;gap:10px}.summary-line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:13px}.summary-line strong{text-align:right;white-space:nowrap}.summary-line.total{font-weight:800;color:#1748b5;font-size:15px}
-@media(max-width:760px){.cost-analysis-grid{grid-template-columns:1fr}.chart-layout{grid-template-columns:minmax(130px,.8fr) minmax(140px,1fr)}.product-image-row{grid-template-columns:110px minmax(0,1fr);gap:12px}.product-image-preview{width:110px;height:105px}}
-@media(max-width:420px){.chart-layout{grid-template-columns:1fr}.chart-layout canvas{max-width:230px}.cost-legend{display:grid;grid-template-columns:1fr 1fr}.product-image-row{grid-template-columns:1fr}.product-image-preview{width:100%;height:170px}}
-
-
-/* Clear two-option labor calculator and polished mobile layout */
-.labor-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.labor-heading .section-kicker{margin-bottom:4px}
-.mode-hint{font-size:11px;color:#718096;background:#fff;border:1px solid #dbe3ef;border-radius:999px;padding:5px 9px}
-.labor-mode-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.labor-mode-btn{display:flex;align-items:center;gap:11px;text-align:left;background:#fff;color:#24344d;border:1px solid #d5deeb;border-radius:13px;padding:13px;min-width:0;box-shadow:none}
-.labor-mode-btn .mode-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:11px;background:#edf2fa;font-size:20px}
-.labor-mode-btn strong,.labor-mode-btn small{display:block}.labor-mode-btn strong{font-size:14px}.labor-mode-btn small{font-size:11px;font-weight:500;color:#64748b;margin-top:2px}
-.labor-mode-btn.active{background:linear-gradient(135deg,#eaf2ff,#f8fbff);border:2px solid #2457d6;padding:12px;box-shadow:0 4px 12px #2457d61a}
-.labor-mode-btn.active .mode-icon{background:#dbeafe}
-.mode-select-accessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.input-hub .fieldgrid{align-items:start}
-.product-image-row{background:linear-gradient(135deg,#f8fbff,#f0f5fd);border-style:solid}
-.product-image-controls input[type=file]{font-size:13px}
-.cost-chart-card{overflow:hidden}
-@media(max-width:520px){.labor-mode-toggle{grid-template-columns:1fr}.labor-mode-btn{padding:11px}.labor-mode-btn.active{padding:10px}.mode-hint{display:none}}
-
-
-.sync-status{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.sync-status[data-state="ok"]{background:#ecfdf3;border-color:#86efac;color:#166534}.sync-status[data-state="error"]{background:#fef2f2;border-color:#fca5a5;color:#991b1b}.sync-status[data-state="busy"]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
-</style></head>
+</style>
+</head>
 <body>
-<header><div><h1>🖨️ 3D Print Cost Calculator</h1><p>Tính giá vốn · Giá bán · Lợi nhuận · Quản lý vật liệu và sản phẩm</p></div><div><button id="exportBtn" class="secondary">Xuất dữ liệu JSON</button> <button id="importBtn" class="secondary">Nhập dữ liệu</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
-<div class="wrap">
-<nav>
-<button class="tab active" data-tab="calculator">Tính giá</button><button class="tab" data-tab="products">Sản phẩm</button><button class="tab" data-tab="materials">Vật liệu</button><button class="tab" data-tab="settings">Cài đặt</button>
-</nav>
-<section id="calculator" class="panel active">
-<div class="grid">
-<div class="card span-12 input-hub"><div class="section-kicker">01 · NHẬP LIỆU TẠI MỘT NƠI</div><h2>Thông tin sản phẩm & chi phí sản xuất</h2><p class="muted" style="margin:-5px 0 12px;font-size:13px">Nhập ảnh, vật liệu, thời gian in và các chi phí tại khu vực này. Giá bán và biểu đồ sẽ tự cập nhật.</p>
-<div class="product-image-row">
-<div class="product-image-preview" id="productImagePreview"><span>📷</span><small>Chưa có ảnh sản phẩm</small></div>
-<div class="product-image-controls"><div class="field"><label>Hình ảnh sản phẩm</label><input id="productImageFile" type="file" accept="image/*"></div><p class="muted" style="font-size:12px;margin:6px 0">Ảnh được thu nhỏ để tiết kiệm bộ nhớ và lưu cùng sản phẩm trên thiết bị này.</p><button id="removeProductImageBtn" type="button" class="secondary small">Xóa ảnh</button></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">3D</div><div><strong>3D STATION</strong><small>BUSINESS MANAGER · WEB ONLINE 1.0.1</small></div></div>
+  <nav class="nav" id="nav">
+    <button class="active" data-tab="dashboard"><span class="ico">⌂</span>Tổng quan</button>
+    <button data-tab="cost"><span class="ico">▦</span>Tính giá</button>
+    <button data-tab="inventory"><span class="ico">▤</span>Kho phụ kiện</button>
+    <button data-tab="products"><span class="ico">⬡</span>Sản phẩm</button>
+    <button data-tab="cashbook"><span class="ico">↕</span>Thu chi</button>
+    <button data-tab="reports"><span class="ico">▥</span>Báo cáo</button>
+    <button data-tab="tax"><span class="ico">▤</span>Thuế</button>
+    <button data-tab="ai"><span class="ico">✧</span>LETI AI</button>
+    <button data-tab="settings"><span class="ico">⚙</span>Cài đặt</button>
+  </nav>
+  <div class="side-note"><b>● ONLINE SYNC</b>Dữ liệu được lưu cục bộ và đồng bộ với tài khoản Supabase sau khi đăng nhập.</div>
+</aside>
+<main>
+  <div id="accountBar"><span id="syncBadge">● Chưa kết nối</span><span id="accountEmail">Chế độ web online</span><button class="btn small" id="syncNowBtn" type="button">Đồng bộ ngay</button><button class="btn small" id="accountBtn" type="button">Tài khoản</button></div>
+  <header class="topbar">
+    <div><div class="eyebrow">3D PRINT BUSINESS SYSTEM</div><h1 id="pageTitle">Tổng quan kinh doanh</h1><div class="sub" id="pageSub">Theo dõi hoạt động kinh doanh in 3D của bạn.</div></div>
+    <div class="top-actions">
+      <button class="btn" id="backupBtn">↓ Sao lưu JSON</button>
+      <button class="btn primary" id="quickAddBtn">＋ Ghi thu / chi</button>
+    </div>
+  </header>
+  <div id="view"></div>
+  <div class="footer-note">3D Print Business Manager · Web Online 1.0.1 · Đồng bộ Supabase</div>
+</main>
 </div>
-<div class="fieldgrid">
-<div class="field"><label>Tên sản phẩm</label><input id="productName" placeholder="Ví dụ: Móc khóa tên riêng"></div>
-<div class="field"><label>Mã / SKU</label><input id="sku" placeholder="MK-001"></div>
-<div class="field"><label>Vật liệu / cuộn filament</label><select id="materialSelect"></select></div>
-<div class="field"><label>Khối lượng filament (g)</label><input id="grams" type="number" min="0" step="0.1" value="35"></div>
-<div class="field"><label>Thời gian in (giờ)</label><input id="hours" type="number" min="0" step="0.1" value="2.5"></div>
-<div class="field"><label>Công suất trung bình (W)</label><input id="watts" type="number" min="0" value="1500"></div>
-<div class="field"><label>Khấu hao máy (đ/giờ)</label><input id="depreciation" type="number" min="0" value="2400"></div>
-<div class="field"><label>Tỷ lệ lỗi / hao hụt (%)</label><input id="failure" type="number" min="0" max="90" step="0.5" value="10"></div>
-<div class="field"><label>Số lượng sản xuất</label><input id="quantity" type="number" min="1" step="1" value="1"></div>
-<div class="field"><label>Chi phí phụ / sản phẩm (đ)</label><input id="extras" type="number" min="0" value="3500"></div>
-<div class="field"><label>Phí cố định / đơn hàng (đ)</label><input id="fixedOrderFee" type="number" min="0" value="3000"></div>
+
+<div id="authGate">
+ <section class="auth-card">
+  <div class="brand" style="padding:0 0 12px"><div class="brand-mark">3D</div><div><strong>3S STATION</strong><small>BUSINESS MANAGER · ONLINE</small></div></div>
+  <div id="authPanel">
+   <h2>Đăng nhập / Tạo tài khoản</h2>
+   <p>Đăng nhập để đồng bộ dữ liệu kinh doanh giữa máy tính và điện thoại.</p>
+   <div class="field"><label>Supabase Project URL</label><input id="cfgUrl" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
+   <div class="field"><label>Supabase Publishable key</label><input id="cfgKey" placeholder="sb_publishable_..." autocomplete="off"></div>
+   <div class="auth-grid">
+    <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="email@example.com" autocomplete="email"></div>
+    <div class="field"><label>Mật khẩu</label><input id="authPassword" type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="current-password"></div>
+   </div>
+   <div class="auth-actions"><button class="btn primary" id="signInBtn" type="button">Đăng nhập</button><button class="btn success" id="signUpBtn" type="button">Tạo tài khoản</button><button class="btn" id="saveConfigBtn" type="button">Lưu cấu hình</button></div>
+   <p id="authError" class="auth-error"></p>
+   <p class="auth-note">Publishable key là key công khai dành cho frontend. Không nhập hoặc đưa secret/service_role key vào đây. RLS phải được bật trên bảng user_app_data.</p>
+  </div>
+  <div id="migrationPanel" class="hidden">
+   <h2>Chọn dữ liệu để đồng bộ</h2>
+   <p id="migrationMessage">Đang kiểm tra dữ liệu trên thiết bị và tài khoản…</p>
+   <div class="migration-actions">
+    <button class="btn success" id="useLocalBtn" type="button"><b>Đưa dữ liệu trên máy này lên cloud</b><small>Giữ sản phẩm, phụ kiện, bao bì, thu chi và tồn kho hiện tại; thay dữ liệu cloud.</small></button>
+    <button class="btn primary" id="useCloudBtn" type="button"><b>Tải dữ liệu cloud về máy</b><small>Dùng dữ liệu tài khoản online làm dữ liệu chính trên thiết bị này.</small></button>
+    <button class="btn" id="mergeDataBtn" type="button"><b>Gộp dữ liệu hai bên</b><small>Gộp các bản ghi theo ID; dữ liệu local cùng ID sẽ được ưu tiên.</small></button>
+   </div>
+   <p id="migrationError" class="auth-error"></p>
+  </div>
+  <div id="signedPanel" class="hidden">
+   <h2>Đã đăng nhập</h2><p id="signedEmail"></p>
+   <div class="auth-actions"><button class="btn primary" id="continueBtn" type="button">Vào phần mềm</button><button class="btn danger" id="signOutBtn" type="button">Đăng xuất</button></div>
+  </div>
+ </section>
 </div>
-<div class="labor-choice"><div class="labor-heading"><div><div class="section-kicker">CHỌN CÁCH TÍNH</div><h3 style="margin-bottom:4px;color:#1e3a5f">👷 Chi phí nhân công</h3></div><span class="mode-hint">Chọn một phương pháp</span></div>
-<div class="labor-mode-toggle" role="group" aria-label="Phương pháp tính nhân công">
-<button type="button" class="labor-mode-btn active" data-labor-choice="time" aria-pressed="true"><span class="mode-icon">⏱️</span><span><strong>Theo thời gian</strong><small>Đơn giá giờ × số phút</small></span></button>
-<button type="button" class="labor-mode-btn" data-labor-choice="product" aria-pressed="false"><span class="mode-icon">📦</span><span><strong>Theo sản phẩm</strong><small>Nhập chi phí cố định / cái</small></span></button>
+
+<input id="importFile" type="file" accept=".json" class="hidden">
+<script>
+const KEY='3d_print_business_manager_v01';
+const defaultDB={
+  settings:{businessName:'3D STATION',taxId:'',threshold:1000000000,electricityPrice:3000,machine:'Bambu Lab A1 Combo + AMS Lite'},
+  products:[],transactions:[],materials:[],taxProfiles:{},stockBatches:[],stockMovements:[],
+  accessoryCatalog:[
+    {id:'acc-stainless-ring',name:'Khoen inox',unit:'cái',unitCost:0,minStock:0},
+    {id:'acc-ball-chain',name:'Khoen bi',unit:'cái',unitCost:0,minStock:0},
+    {id:'acc-paracord',name:'Dây dù',unit:'mét',unitCost:0,minStock:0},
+    {id:'acc-round-ring',name:'Khoen tròn',unit:'cái',unitCost:0,minStock:0},
+    {id:'acc-clasp',name:'Móc khóa càng cua',unit:'cái',unitCost:0,minStock:0},
+    {id:'acc-steel-ball-chain',name:'Dây bi inox',unit:'mét',unitCost:0,minStock:0}
+  ],
+  packagingCatalog:[
+    {id:'pkg-opp-bag',name:'Túi OPP',unit:'cái',unitCost:0},
+    {id:'pkg-zip-bag',name:'Túi zip',unit:'cái',unitCost:0},
+    {id:'pkg-carton-box',name:'Hộp carton',unit:'cái',unitCost:0},
+    {id:'pkg-paper-box',name:'Hộp giấy',unit:'cái',unitCost:0},
+    {id:'pkg-label',name:'Tem nhãn',unit:'cái',unitCost:0},
+    {id:'pkg-thank-card',name:'Thiệp cảm ơn',unit:'cái',unitCost:0},
+    {id:'pkg-bubble-wrap',name:'Xốp chống sốc',unit:'mét',unitCost:0},
+    {id:'pkg-tape',name:'Băng keo',unit:'mét',unitCost:0}
+  ]
+};
+let db=loadDB(),tab='dashboard',calcRows=[{color:'PLA trắng',grams:8,priceKg:320000}],accessoryRows=[{id:'',quantity:0,unitCost:0}],packagingRows=[{id:'',quantity:0,unitCost:0}],calcResult=null;
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(Number(n)||0);
+const num=n=>Number(n)||0;
+const today=()=>new Date().toISOString().slice(0,10);
+function normalizeDB(raw={}){const base=structuredClone(defaultDB);return {...base,...raw,settings:{...base.settings,...(raw.settings||{})},products:Array.isArray(raw.products)?raw.products:[],transactions:Array.isArray(raw.transactions)?raw.transactions:[],accessoryCatalog:Array.isArray(raw.accessoryCatalog)&&raw.accessoryCatalog.length?raw.accessoryCatalog:base.accessoryCatalog,packagingCatalog:Array.isArray(raw.packagingCatalog)&&raw.packagingCatalog.length?raw.packagingCatalog:base.packagingCatalog,stockBatches:Array.isArray(raw.stockBatches)?raw.stockBatches:[],stockMovements:Array.isArray(raw.stockMovements)?raw.stockMovements:[]};}
+function loadDB(){try{return normalizeDB(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return normalizeDB();}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));if(window.__cloudSync)window.__cloudSync(db);}
+function setTab(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render();}
+const titles={dashboard:['Tổng quan kinh doanh','Theo dõi hoạt động kinh doanh in 3D của bạn.'],cost:['Tính giá thành sản phẩm','Tính giá vốn, giá bán đề xuất và lợi nhuận.'],inventory:['Kho phụ kiện','Nhập kho theo lô, theo dõi tồn và xuất theo định mức sản phẩm.'],products:['Quản lý sản phẩm','Danh mục sản phẩm, SKU và dữ liệu thiết kế.'],cashbook:['Sổ thu và chi','Ghi nhận doanh thu, chi phí và dòng tiền.'],reports:['Báo cáo kinh doanh','Tổng hợp doanh thu, chi phí và lợi nhuận.'],tax:['Trợ lý báo cáo thuế','Ước tính nghĩa vụ thuế và chuẩn bị dữ liệu kê khai.'],ai:['LETI AI – Trợ lý kinh doanh','Trợ lý local sử dụng Ollama trên máy tính.'],settings:['Cài đặt hệ thống','Thông tin hộ kinh doanh và dữ liệu ứng dụng.']};
+function render(){const t=titles[tab];$('pageTitle').textContent=t[0];$('pageSub').textContent=t[1];const v=$('view');if(tab==='dashboard')v.innerHTML=dashboardHTML();if(tab==='cost')v.innerHTML=costHTML();if(tab==='inventory')v.innerHTML=inventoryHTML();if(tab==='products')v.innerHTML=productsHTML();if(tab==='cashbook')v.innerHTML=cashbookHTML();if(tab==='reports')v.innerHTML=reportsHTML();if(tab==='tax')v.innerHTML=taxHTML();if(tab==='ai')v.innerHTML=aiHTML();if(tab==='settings')v.innerHTML=settingsHTML();bind();}
+function salesTotal(list=db.transactions){return list.filter(x=>x.type==='income'&&x.category==='Bán hàng').reduce((s,x)=>s+num(x.amount),0)}
+function totals(list=db.transactions){const paid=list.filter(x=>x.status!=='pending');return {income:paid.filter(x=>x.type==='income').reduce((s,x)=>s+num(x.amount),0),expense:paid.filter(x=>x.type==='expense').reduce((s,x)=>s+num(x.amount),0)}}
+function dashboardHTML(){const t=totals(),sales=salesTotal(),profit=t.income-t.expense,latest=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);return `
+<div class="grid stats">
+ <div class="card"><h3>Doanh thu bán hàng</h3><div class="metric blue">${money(sales)}</div><div class="tiny">Theo sổ thu · nhóm Bán hàng</div></div>
+ <div class="card"><h3>Tổng tiền đã thu</h3><div class="metric green">${money(t.income)}</div><div class="tiny">Bao gồm các khoản thu khác</div></div>
+ <div class="card"><h3>Tổng tiền đã chi</h3><div class="metric red">${money(t.expense)}</div><div class="tiny">Theo các khoản chi đã ghi nhận</div></div>
+ <div class="card"><h3>Dòng tiền ròng</h3><div class="metric ${profit>=0?'green':'red'}">${money(profit)}</div><div class="tiny">Tiền đã thu trừ tiền đã chi</div></div>
 </div>
-<div class="fieldgrid">
-<div class="field mode-select-accessible"><label for="laborMode">Phương pháp tính</label><select id="laborMode"><option value="time">Theo thời gian làm việc</option><option value="product">Theo giá cố định / sản phẩm</option></select></div>
-<div class="field" id="laborMinutesWrap"><label>Thời gian thao tác / hậu kỳ (phút)</label><input id="laborMinutes" type="number" min="0" step="1" value="5"></div>
-<div class="field" id="laborRateWrap"><label>Đơn giá nhân công (đ/giờ)</label><input id="laborRateInline" type="number" min="0" step="500" value="12000"></div>
-<div class="field" id="laborProductWrap" style="display:none"><label>Nhân công cố định / sản phẩm (đ)</label><input id="labor" type="number" min="0" value="1000"></div>
-<div class="field"><label>Chi phí nhân công tự tính (đ/sản phẩm)</label><input id="laborPreview" type="text" value="1.000 ₫" readonly></div>
-</div><p class="muted" style="font-size:12px;margin:9px 0 0">Chọn theo thời gian để tính đơn giá giờ × số phút / 60; chọn theo sản phẩm để nhập trực tiếp mức tiền cho mỗi sản phẩm.</p></div>
-<div class="section-kicker" style="margin-top:18px">PHÍ BÁN HÀNG & MỤC TIÊU LỢI NHUẬN</div><div class="fieldgrid">
-<div class="field"><label>Phí sàn (%)</label><input id="platformFee" type="number" min="0" max="100" step="0.1" value="9"></div>
-<div class="field"><label>Phí thanh toán / dịch vụ (%)</label><input id="paymentFee" type="number" min="0" max="100" step="0.1" value="0"></div>
-<div class="field"><label>Quảng cáo / voucher (% giá bán)</label><input id="adsFee" type="number" min="0" max="100" step="0.1" value="0"></div>
-<div class="field"><label>Thuế / chi phí theo doanh thu (%)</label><input id="taxFee" type="number" min="0" max="100" step="0.1" value="0"></div>
-<div class="field"><label>Lợi nhuận mục tiêu (% giá bán)</label><input id="targetMargin" type="number" min="0" max="90" step="1" value="20"></div>
-<div class="field"><label>Giá bán thực tế (đ, tùy chọn)</label><input id="actualPrice" type="number" min="0" placeholder="Để trống = giá đề xuất"></div>
+<div class="grid cols">
+ <section class="card"><div class="section-head" style="margin-top:0"><div><h2>Hoạt động gần đây</h2><p>Các khoản thu và chi mới nhất</p></div><button class="btn small" data-go="cashbook">Mở sổ thu chi</button></div>
+ ${latest.length?`<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th class="num">Số tiền</th></tr></thead><tbody>${latest.map(x=>`<tr><td>${x.date}</td><td><span class="pill ${x.type==='income'?'green':'gold'}">${x.type==='income'?'Thu':'Chi'}</span></td><td>${esc(x.note||x.category)}</td><td class="num ${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'}${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Chưa có giao dịch. Hãy ghi khoản thu hoặc chi đầu tiên.</div>`}</section>
+ <section class="card"><div class="section-head" style="margin-top:0"><div><h2>Tình hình sản phẩm</h2><p>Danh mục sản phẩm đã lưu</p></div><button class="btn small" data-go="products">Xem sản phẩm</button></div>
+ <div class="metric">${db.products.length}</div><div class="tiny">Sản phẩm / SKU</div><div class="kpi-line"><span style="width:${Math.min(100,db.products.length*8)}%"></span></div>
+ <div class="row between"><span class="muted">Máy in đang cấu hình</span><b>${esc(db.settings.machine||'Chưa cấu hình')}</b></div>
+ <div class="row between" style="margin-top:12px"><span class="muted">Tổng doanh thu năm nay</span><b>${money(salesThisYear())}</b></div>
+ <div class="row between" style="margin-top:12px"><span class="muted">Ngưỡng doanh thu tham chiếu</span><b>${money(db.settings.threshold)}</b></div>
+ </section>
 </div>
-<div class="actions"><button id="saveProductBtn">💾 Lưu sản phẩm</button><button id="resetCalcBtn" class="secondary">Xóa form</button></div>
-<div class="note">Nhập thông số chính tại khu vực này. Các thông số nhiều màu, purge, prime tower, support và báo cáo Bambu Studio nằm ngay bên dưới. Chi phí mặc định có thể chỉnh trong tab Cài đặt.</div>
+<div class="section-head"><div><h2>Lối tắt</h2><p>Truy cập nhanh các công việc thường dùng</p></div></div>
+<div class="grid stats">
+ <div class="card"><div class="blue" style="font-size:22px">▦</div><h3>Tính giá mới</h3><div class="tiny">Tính giá vốn và giá bán</div><button class="btn small" data-go="cost" style="margin-top:12px">Mở tính giá</button></div>
+ <div class="card"><div class="gold" style="font-size:22px">▤</div><h3>Kho phụ kiện</h3><div class="tiny">Nhập lô, xuất kho, xem tồn</div><button class="btn small" data-go="inventory" style="margin-top:12px">Mở kho</button></div>
+ <div class="card"><div class="green" style="font-size:22px">↕</div><h3>Ghi thu chi</h3><div class="tiny">Cập nhật sổ dòng tiền</div><button class="btn small" data-go="cashbook" style="margin-top:12px">Mở sổ thu chi</button></div>
+ <div class="card"><div class="gold" style="font-size:22px">▤</div><h3>Báo cáo thuế</h3><div class="tiny">Theo dõi doanh thu lũy kế</div><button class="btn small" data-go="tax" style="margin-top:12px">Mở báo cáo thuế</button></div>
+ <div class="card"><div style="font-size:22px;color:#b9a2ff">✧</div><h3>Hỏi LETI AI</h3><div class="tiny">Phân tích số liệu kinh doanh</div><button class="btn small" data-go="ai" style="margin-top:12px">Mở trợ lý</button></div>
+</div>`}
+function costHTML(){return `<div class="grid cols">
+<section class="card"><h2 class="panel-title">Thông tin sản phẩm</h2>
+<form id="calcForm">
+<div class="form-grid">
+ <div class="field"><label>Tên sản phẩm</label><input id="pName" placeholder="Ví dụ: Móc khóa tên riêng"></div>
+ <div class="field"><label>Mã SKU</label><input id="pSku" placeholder="3DS-KC-001"></div>
+ <div class="field"><label>Chế độ tính filament</label><select id="pMode"><option value="detail">Chi tiết từng màu + purge + support</option><option value="total">Tổng gram từ Bambu Studio</option></select></div>
+ <div class="field"><label>Giá nhựa trung bình (đ/kg)</label><input id="avgPrice" type="number" value="320000" min="0"></div>
 </div>
-<div class="card span-12"><h2>In nhiều màu — Bambu Lab A1 Combo + AMS Lite</h2>
-<div class="fieldgrid">
-<div class="field"><label>Cách nhập vật liệu</label><select id="filamentMode"><option value="detail">Tính chi tiết từng màu + purge + prime tower + support</option><option value="slicer">Dùng tổng gram từ Bambu Studio (đã gồm purge / tower / support)</option></select></div>
-<div class="field"><label>Hao hụt vật liệu bổ sung (%)</label><input id="materialWaste" type="number" min="0" max="100" step="0.5" value="0"></div>
-<div class="field"><label>Gram purge / flushing</label><input id="purgeGrams" type="number" min="0" step="0.1" value="8"></div>
-<div class="field"><label>Vật liệu dùng cho purge</label><select id="purgeMaterial"></select></div>
-<div class="field"><label>Gram prime tower</label><input id="towerGrams" type="number" min="0" step="0.1" value="3"></div>
-<div class="field"><label>Vật liệu dùng cho prime tower</label><select id="towerMaterial"></select></div>
-<div class="field"><label>Gram support</label><input id="supportGrams" type="number" min="0" step="0.1" value="0"></div>
-<div class="field"><label>Vật liệu support</label><select id="supportMaterial"></select></div>
+<div class="accessory-panel" id="accessorySection">
+ <div class="section-head"><div><h2>Phụ kiện đi kèm</h2><p>Chọn khoen inox, khoen bi, dây dù hoặc phụ kiện khác để cộng vào giá vốn sản phẩm</p></div><div class="row"><button type="button" class="btn small" id="addAccessory">＋ Thêm phụ kiện</button><button type="button" class="btn small" id="addAccessoryType">＋ Tạo loại mới</button></div></div>
+ <p class="accessory-hint">Chọn loại phụ kiện tại ô bên dưới. Không dùng phụ kiện thì để số lượng bằng 0. Bạn có thể thêm nhiều loại cho cùng một sản phẩm.</p>
+ <div id="accessoryRows">${accessoryRowsHTML()}</div>
+ <div id="newAccessoryForm" class="form-grid three hidden" style="margin:12px 0;padding:12px;border:1px dashed #3a5675;border-radius:12px">
+  <div class="field"><label>Tên phụ kiện mới</label><input id="newAccessoryName" placeholder="Ví dụ: Móc khóa chữ D"></div>
+  <div class="field"><label>Đơn vị tính</label><select id="newAccessoryUnit"><option>cái</option><option>bộ</option><option>mét</option><option>cm</option><option>gói</option><option>cuộn</option></select></div>
+  <div class="field"><label>Giá mua mặc định (đ/đơn vị)</label><input id="newAccessoryCost" type="number" min="0" value="0"></div>
+  <div class="row" style="grid-column:1/-1"><button type="button" class="btn success small" id="saveAccessoryType">Lưu loại phụ kiện</button><button type="button" class="btn small" id="cancelAccessoryType">Hủy</button></div>
+ </div>
+ <div class="tiny" style="margin-top:8px">Giá mặc định lấy từ giá vốn bình quân kho nếu có tồn; nếu chưa nhập kho thì dùng giá mua mặc định trong danh mục.</div>
 </div>
-<div id="detailFilamentBlock" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Filament nằm trong mô hình — theo từng màu</h3><button id="addColorBtn" class="secondary">+ Thêm màu</button></div>
-<p class="muted" style="font-size:12px">Nhập gram theo từng cuộn/màu từ Bambu Studio. Các dòng màu này không bao gồm purge, prime tower hoặc support; nhập chúng ở các ô riêng bên trên.</p>
-<div class="tablewrap"><table><thead><tr><th>Màu / cuộn filament</th><th class="num">Gram</th><th class="num">Giá/g</th><th class="num">Thành tiền</th><th></th></tr></thead><tbody id="colorRows"></tbody></table></div></div>
-<div class="note">Nếu chọn “Dùng tổng gram từ Bambu Studio”, hãy nhập tổng vật liệu vào ô “Khối lượng filament” ở phần thông tin sản phẩm. App sẽ không cộng purge, prime tower và support lần nữa. Tỷ lệ hao hụt bổ sung vẫn được áp dụng riêng.</div>
-<div class="card" style="margin-top:14px;background:#f8fafc"><h2>Nhập báo cáo từ Bambu Studio</h2>
-<p class="muted" style="font-size:13px">Chọn file G-code, báo cáo TXT/CSV/JSON hoặc file dự án 3MF đã slice. App đọc dữ liệu ngay trên trình duyệt, hiển thị thông tin nhận diện trước khi áp dụng. Cấu trúc file có thể khác nhau theo phiên bản Bambu Studio.</p>
-<div class="fieldgrid"><div class="field"><label>File báo cáo / G-code / 3MF</label><input id="slicerFile" type="file" accept=".gcode,.gcode.3mf,.3mf,.txt,.csv,.json,.log"></div><div class="field"><label>Hoặc dán nội dung báo cáo</label><textarea id="slicerPaste" rows="3" placeholder="Dán phần thông tin filament / thời gian từ Bambu Studio..."></textarea></div></div>
-<div class="actions"><button id="parseSlicerBtn">Đọc và xem trước</button><button id="applySlicerBtn" class="secondary" disabled>Áp dụng số liệu vào form</button></div>
-<div id="slicerImportStatus" class="note" style="display:none" aria-live="polite"></div>
-<div id="slicerPreview" class="tablewrap" style="display:none;margin-top:10px"></div>
+<div class="accessory-panel" id="packagingSection" style="border-color:#557b63;background:linear-gradient(145deg,#1b382f,#132b28)">
+ <div class="section-head"><div><h2 style="color:#9be0bd">Bao bì đóng gói</h2><p>Chọn túi, hộp, tem nhãn hoặc vật liệu đóng gói để cộng vào giá vốn sản phẩm</p></div><div class="row"><button type="button" class="btn small" id="addPackaging">＋ Thêm bao bì</button><button type="button" class="btn small" id="addPackagingType">＋ Tạo loại mới</button></div></div>
+ <p class="accessory-hint">Chọn loại bao bì tại danh sách bên dưới, nhập số lượng và đơn giá. Không sử dụng thì để số lượng bằng 0. Có thể chọn nhiều loại cho cùng một sản phẩm.</p>
+ <div id="packagingRows">${packagingRowsHTML()}</div>
+ <div id="newPackagingForm" class="form-grid three hidden" style="margin:12px 0;padding:12px;border:1px dashed #47745d;border-radius:12px">
+  <div class="field"><label>Tên bao bì mới</label><input id="newPackagingName" placeholder="Ví dụ: Hộp kraft size S"></div>
+  <div class="field"><label>Đơn vị tính</label><select id="newPackagingUnit"><option>cái</option><option>bộ</option><option>mét</option><option>cm</option><option>gói</option><option>cuộn</option><option>tờ</option></select></div>
+  <div class="field"><label>Giá mua mặc định (đ/đơn vị)</label><input id="newPackagingCost" type="number" min="0" value="0"></div>
+  <div class="row" style="grid-column:1/-1"><button type="button" class="btn success small" id="savePackagingType">Lưu loại bao bì</button><button type="button" class="btn small" id="cancelPackagingType">Hủy</button></div>
+ </div>
+ <div class="tiny" style="margin-top:8px">Danh mục bao bì được lưu riêng; đơn giá bạn nhập sẽ trở thành giá mặc định cho lần tính giá tiếp theo.</div>
 </div>
+<div class="section-head"><div><h2>Filament theo màu</h2><p>Nhập gram và giá/kg của từng cuộn</p></div><button type="button" class="btn small" id="addColor">＋ Thêm màu</button></div>
+<div id="colorRows">${colorRowsHTML()}</div>
+<div class="form-grid three" style="margin-top:10px">
+ <div class="field"><label>Purge / flushing (gram)</label><input id="purge" type="number" value="0" min="0"></div>
+ <div class="field"><label>Prime tower (gram)</label><input id="tower" type="number" value="0" min="0"></div>
+ <div class="field"><label>Support (gram)</label><input id="support" type="number" value="0" min="0"></div>
 </div>
-<div class="card span-12"><div class="section-kicker">02 · KẾT QUẢ TỰ ĐỘNG</div><h2>Giá vốn, giá bán & lợi nhuận</h2><div class="price-banner"><div class="eyebrow">Giá bán đề xuất trên sàn</div><strong id="heroPriceOut">—</strong><p>Đã tính phí bán hàng, phí cố định và biên lợi nhuận mục tiêu.</p></div><div class="metrics">
-<div class="metric"><div class="label">Giá vốn / sản phẩm</div><strong id="costOut">—</strong></div>
-<div class="metric"><div class="label">Giá bán đề xuất</div><strong id="priceOut">—</strong></div>
-<div class="metric"><div class="label">Lợi nhuận / sản phẩm</div><strong id="profitOut">—</strong></div>
-<div class="metric"><div class="label">Biên lợi nhuận thực tế</div><strong id="marginOut">—</strong></div>
-<div class="metric"><div class="label">Chi phí filament</div><strong id="filamentOut">—</strong></div>
-<div class="metric"><div class="label">Chi phí điện</div><strong id="electricOut">—</strong></div>
-<div class="metric"><div class="label">Tổng chi phí đơn</div><strong id="orderOut">—</strong></div>
-<div class="metric"><div class="label">Lợi nhuận toàn đơn</div><strong id="totalProfitOut">—</strong></div><div class="metric"><div class="label">Giá bán lẻ (biên mục tiêu 20%)</div><strong id="retailPriceOut">—</strong></div><div class="metric"><div class="label">Giá bán sỉ (biên mục tiêu 8%)</div><strong id="wholesalePriceOut">—</strong></div>
+<div class="notice info" style="margin-top:12px">Nếu chọn tổng gram từ Bambu Studio, ứng dụng chỉ tính tổng gram đã nhập và không cộng lại purge, tower hoặc support. Hãy tránh nhập trùng dữ liệu.</div>
+
+<div class="section-head"><div><h2>Chi phí sản xuất</h2><p>Thông số máy in, nhân công và phụ phí</p></div></div>
+<div class="form-grid three">
+ <div class="field"><label>Thời gian in (giờ)</label><input id="hours" type="number" value="1" min="0" step=".1"></div>
+ <div class="field"><label>Công suất TB (W)</label><input id="watts" type="number" value="120" min="0"></div>
+ <div class="field"><label>Giá điện (đ/kWh)</label><input id="electric" type="number" value="${num(db.settings.electricityPrice)||3000}" min="0"></div>
+ <div class="field"><label>Khấu hao + bảo trì (đ/giờ)</label><input id="depreciation" type="number" value="1500" min="0"></div>
+ <div class="field"><label>Nhân công (đ/sản phẩm)</label><input id="labor" type="number" value="2000" min="0"></div>
+ <div class="field"><label>Chi phí phụ (đ)</label><input id="extra" type="number" value="1000" min="0"></div>
+ <div class="field"><label>Hao hụt vật liệu (%)</label><input id="waste" type="number" value="3" min="0" max="100" step=".1"></div>
+ <div class="field"><label>Tỷ lệ lỗi / in lại (%)</label><input id="defect" type="number" value="3" min="0" max="90" step=".1"></div>
+ <div class="field"><label>Phí theo doanh thu (%)</label><input id="fees" type="number" value="15" min="0" max="90" step=".1"></div>
+ <div class="field"><label>Phí cố định/đơn (đ)</label><input id="fixedFee" type="number" value="2000" min="0"></div>
+ <div class="field"><label>Lợi nhuận mục tiêu (%)</label><input id="margin" type="number" value="30" min="0" max="90" step=".1"></div>
+ <div class="field"><label>Giá bán thực tế (đ, tùy chọn)</label><input id="actualPrice" type="number" value="0" min="0"></div>
 </div>
-<div class="cost-analysis-grid">
-<div class="card cost-chart-card"><h2>📊 Cơ cấu giá vốn</h2><p class="muted" style="font-size:12px;margin-top:-6px">Tỷ trọng từng nhóm chi phí trên một sản phẩm.</p><div class="chart-layout"><canvas id="costPieChart" width="320" height="320" aria-label="Biểu đồ bánh cơ cấu chi phí"></canvas><div id="costLegend" class="cost-legend"></div></div></div>
-<div class="card cost-chart-card"><h2>🧾 Tóm tắt chi phí</h2><div id="costSummary" class="cost-summary"></div></div>
-</div>
-<div class="tablewrap" style="margin-top:14px"><table><tbody id="breakdown"></tbody></table></div>
-<div class="actions"><button id="exportCsvBtn" class="secondary">Xuất bảng tính CSV</button></div>
-</div></div></section>
-<section id="products" class="panel"><div class="card"><h2>Sản phẩm đã lưu</h2><p class="muted">Lưu trong trình duyệt hiện tại. Chọn “Nạp” để đưa thông số vào máy tính.</p><div class="tablewrap"><table><thead><tr><th>Tên / SKU</th><th>Vật liệu</th><th class="num">Gram</th><th class="num">Giờ in</th><th class="num">Giá vốn</th><th class="num">Giá đề xuất</th><th>Thao tác</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></section>
-<section id="materials" class="panel"><div class="grid"><div class="card span-5"><h2>Thêm / sửa cuộn filament</h2><input id="materialId" type="hidden"><div class="fieldgrid">
-<div class="field"><label>Tên vật liệu / màu</label><input id="matName" placeholder="PLA Basic - Trắng"></div>
-<div class="field"><label>Loại</label><select id="matType"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>PA / Nylon</option><option>Khác</option></select></div>
-<div class="field"><label>Giá cuộn (đ)</label><input id="matPrice" type="number" min="0" value="350000"></div>
-<div class="field"><label>Khối lượng tịnh (g)</label><input id="matWeight" type="number" min="1" value="1000"></div>
-</div><div class="actions"><button id="saveMaterialBtn">Lưu vật liệu</button><button id="cancelMaterialBtn" class="secondary">Làm mới</button></div></div>
-<div class="card span-7"><h2>Kho vật liệu</h2><div class="tablewrap"><table><thead><tr><th>Vật liệu</th><th class="num">Giá/cuộn</th><th class="num">Giá/g</th><th>Thao tác</th></tr></thead><tbody id="materialsTable"></tbody></table></div></div></div></section>
-<section id="settings" class="panel"><div class="grid"><div class="card span-6"><h2>Cài đặt chung</h2><div class="fieldgrid">
-<div class="field"><label>Giá điện (đ/kWh)</label><input id="electricityRate" type="number" min="0" value="3000"></div><div class="field"><label>Biên lợi nhuận bán lẻ (%)</label><input id="retailMargin" type="number" min="0" max="90" value="20"></div><div class="field"><label>Biên lợi nhuận bán sỉ (%)</label><input id="wholesaleMargin" type="number" min="0" max="90" value="8"></div><div class="field"><label>Giá máy (đ)</label><input id="machinePrice" type="number" min="0" value="12000000"></div><div class="field"><label>Tuổi thọ máy (giờ in)</label><input id="machineLifetime" type="number" min="1" value="5000"></div><div class="field"><label>Lương nhân công (đ/giờ)</label><input id="laborRate" type="number" min="0" value="12000"></div><div class="field"><label>Thời gian hậu kỳ (phút)</label><input id="postMinutes" type="number" min="0" value="5"></div><div class="field"><label>Vật tư phụ (đ/sản phẩm)</label><input id="consumablesCost" type="number" min="0" value="2500"></div><div class="field"><label>Bao bì (đ/sản phẩm)</label><input id="packagingCost" type="number" min="0" value="1000"></div>
-<div class="field"><label>Máy in</label><input value="Bambu Lab A1 Combo" disabled></div>
-</div><div class="actions"><button id="saveSettingsBtn">Lưu cài đặt</button><button id="applyDefaultsBtn" class="secondary">Áp dụng mặc định vào form tính</button></div><p class="muted">Giá điện dùng để tính: công suất (W) × thời gian (giờ) ÷ 1000 × giá điện.</p></div>
-<div class="card span-6" id="cloudSyncCard"><h2>☁️ Đồng bộ PC & điện thoại</h2><p class="muted">Đăng nhập cùng tài khoản trên các thiết bị để đồng bộ sản phẩm, vật liệu, cài đặt và ảnh. Dữ liệu vẫn được lưu cục bộ để dùng khi mất mạng.</p><div class="fieldgrid"><div class="field"><label for="syncEmail">Email</label><input id="syncEmail" type="email" autocomplete="username" placeholder="ban@example.com"></div><div class="field"><label for="syncPassword">Mật khẩu</label><input id="syncPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"></div></div><div class="actions"><button id="syncSignInBtn">Đăng nhập</button><button id="syncSignUpBtn" class="secondary">Tạo tài khoản</button><button id="syncSignOutBtn" class="secondary" hidden>Đăng xuất</button></div><div id="syncStatus" class="sync-status" role="status" aria-live="polite">Chưa cấu hình Supabase. Cần nhập thông tin dự án trong supabase-config.js.</div><div class="actions"><button id="syncNowBtn" class="secondary" disabled>Đồng bộ ngay</button><button id="syncPullBtn" class="secondary" disabled>Tải dữ liệu cloud về</button></div><p class="muted" style="font-size:12px">Lần đầu đăng nhập: dữ liệu trên thiết bị sẽ được hợp nhất với cloud. Không chia sẻ file cấu hình chứa khóa bí mật; chỉ dùng Publishable/anon key ở trình duyệt.</p></div>
-<div class="card span-6"><h2>Sao lưu & riêng tư</h2><p>Dữ liệu được lưu cục bộ trong trình duyệt bằng localStorage; không gửi lên máy chủ. Nếu xóa dữ liệu trình duyệt hoặc đổi trình duyệt/máy tính, dữ liệu có thể mất.</p><div class="actions"><button id="exportBtn2" class="secondary">Tải bản sao lưu JSON</button><button id="clearDataBtn" class="danger">Xóa toàn bộ dữ liệu</button></div></div></div></section>
-<footer>3D Print Cost Calculator · PWA · Dữ liệu lưu cục bộ trên thiết bị · Phí bán hàng và chi phí do người dùng nhập.<br><span id="pwaStatus">Đang kiểm tra chế độ ngoại tuyến…</span></footer>
-</div>
-<script src="app.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="sync.js"></script><script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>{const e=document.getElementById("pwaStatus");if(e)e.textContent="Có hỗ trợ lưu bản app để dùng ngoại tuyến sau lần mở đầu tiên."}).catch(()=>{const e=document.getElementById("pwaStatus");if(e)e.textContent="Chưa bật được chế độ ngoại tuyến trên môi trường hiện tại."}));}else{const e=document.getElementById("pwaStatus");if(e)e.textContent="Để cài PWA và dùng ngoại tuyến, hãy mở app qua HTTPS hoặc localhost."}</script>
+<div class="row" style="margin-top:16px"><button type="button" class="btn primary" id="calcBtn">Tính giá thành</button><button type="button" class="btn success" id="saveProduct">Lưu sản phẩm</button></div>
+</form>
+</section>
+<section class="card"><h2 class="panel-title">Kết quả tính toán</h2><div id="calcOutput" class="empty">Nhập thông tin rồi nhấn “Tính giá thành”.</div>
+<div class="section-head"><div><h2>Ghi chú</h2><p>Để kết quả sát với chi phí thực tế</p></div></div>
+<ul class="tiny" style="padding-left:18px;line-height:1.9">
+<li>Giá nhựa nên nhập theo hóa đơn hoặc giá mua thực tế.</li><li>Công suất 120W chỉ là giá trị khởi đầu để ước tính, nên thay bằng số đo thực tế.</li><li>Phí sàn, voucher và quảng cáo phải cập nhật theo tài khoản bán hàng.</li><li>Thuế được theo dõi riêng trong module Thuế, tránh cộng trùng vào phí sàn.</li>
+</ul></section></div>`}
+function colorRowsHTML(){return calcRows.map((r,i)=>`<div class="color-row" data-row="${i}">
+ <div class="field"><label>Màu / vật liệu</label><input class="c-color" value="${esc(r.color)}" placeholder="PLA đen"></div>
+ <div class="field"><label>Khối lượng (g)</label><input class="c-grams" type="number" min="0" step=".01" value="${num(r.grams)}"></div>
+ <div class="field"><label>Giá cuộn (đ/kg)</label><input class="c-price" type="number" min="0" value="${num(r.priceKg)}"></div>
+ <button type="button" class="btn danger small remove-row" title="Xóa dòng">×</button></div>`).join('')}
+function accessoryRowsHTML(){
+ if(!accessoryRows.length)return '<div class="empty" style="padding:16px">Chưa thêm phụ kiện. Nhấn “Thêm phụ kiện” để chọn khoen, dây hoặc phụ kiện khác.</div>';
+ return accessoryRows.map((r,i)=>{const item=db.accessoryCatalog.find(x=>x.id===r.id)||db.accessoryCatalog[0]||{id:'',name:'',unit:'cái',unitCost:0};return `<div class="color-row accessory-row" data-row="${i}">
+ <div class="field"><label>Loại phụ kiện</label><select class="a-item"><option value="" ${!r.id?'selected':''}>— Chọn phụ kiện —</option>${db.accessoryCatalog.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="field"><label class="a-qty-label">Số lượng (${esc(item.unit)})</label><input class="a-qty" type="number" min="0" step=".01" value="${num(r.quantity??1)}"></div>
+ <div class="field"><label class="a-price-label">Đơn giá (đ/${esc(item.unit)})</label><input class="a-price" type="number" min="0" value="${num(r.unitCost??currentAccessoryCost(item.id))}"></div>
+ <button type="button" class="btn danger small remove-accessory" title="Xóa phụ kiện">×</button></div>
+ <div class="tiny a-line-total" style="margin:-2px 0 8px 2px">Thành tiền dòng: ${money(num(r.quantity??1)*num(r.unitCost??item.unitCost))}</div>`}).join('');
+}
+function readAccessoryRows(){
+ accessoryRows=[...document.querySelectorAll('.accessory-row')].map(el=>{const id=el.querySelector('.a-item').value,item=db.accessoryCatalog.find(x=>x.id===id)||{};const quantity=Math.max(0,num(el.querySelector('.a-qty').value)),unitCost=Math.max(0,num(el.querySelector('.a-price').value));return {id,name:item.name||'',unit:item.unit||'',quantity,unitCost,total:quantity*unitCost};});
+ return accessoryRows;
+}
+function renderAccessoryRows(){ $('accessoryRows').innerHTML=accessoryRowsHTML(); bindAccessoryRows(); }
+function bindAccessoryRows(){
+ document.querySelectorAll('.accessory-row').forEach(el=>{
+  const updateLine=()=>{const amount=num(el.querySelector('.a-qty').value)*num(el.querySelector('.a-price').value);el.nextElementSibling.textContent=`Thành tiền dòng: ${money(amount)}`;};
+  el.querySelector('.a-item').onchange=()=>{const item=db.accessoryCatalog.find(x=>x.id===el.querySelector('.a-item').value);if(!item)return;el.querySelector('.a-qty-label').textContent=`Số lượng (${item.unit})`;el.querySelector('.a-price-label').textContent=`Đơn giá (đ/${item.unit})`;el.querySelector('.a-price').value=num(currentAccessoryCost(item.id));updateLine();};
+  el.querySelector('.a-qty').addEventListener('input',updateLine);
+  el.querySelector('.a-price').addEventListener('input',updateLine);
+  el.querySelector('.a-price').addEventListener('change',()=>{const item=db.accessoryCatalog.find(x=>x.id===el.querySelector('.a-item').value);if(item){item.unitCost=Math.max(0,num(el.querySelector('.a-price').value));saveDB();}});
+  el.querySelector('.remove-accessory').onclick=()=>{readAccessoryRows();accessoryRows.splice(num(el.dataset.row),1);if(!accessoryRows.length)accessoryRows.push({id:'',quantity:0,unitCost:0});renderAccessoryRows();};
+ });
+}
+function packagingRowsHTML(){
+ if(!packagingRows.length)return '<div class="empty" style="padding:16px">Chưa thêm bao bì. Nhấn “Thêm bao bì” để chọn túi, hộp hoặc vật liệu đóng gói.</div>';
+ return packagingRows.map((r,i)=>{const item=db.packagingCatalog.find(x=>x.id===r.id)||db.packagingCatalog[0]||{id:'',name:'',unit:'cái',unitCost:0};return `<div class="color-row packaging-row" data-row="${i}">
+ <div class="field"><label>Loại bao bì</label><select class="p-item"><option value="" ${!r.id?'selected':''}>— Chọn bao bì —</option>${db.packagingCatalog.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="field"><label class="p-qty-label">Số lượng (${esc(item.unit)})</label><input class="p-qty" type="number" min="0" step=".01" value="${num(r.quantity??0)}"></div>
+ <div class="field"><label class="p-price-label">Đơn giá (đ/${esc(item.unit)})</label><input class="p-price" type="number" min="0" value="${num(r.unitCost??item.unitCost)}"></div>
+ <button type="button" class="btn danger small remove-packaging" title="Xóa bao bì">×</button></div>
+ <div class="tiny p-line-total" style="margin:-2px 0 8px 2px">Thành tiền dòng: ${money(num(r.quantity??0)*num(r.unitCost??item.unitCost))}</div>`}).join('');
+}
+function readPackagingRows(){
+ packagingRows=[...document.querySelectorAll('.packaging-row')].map(el=>{const id=el.querySelector('.p-item').value,item=db.packagingCatalog.find(x=>x.id===id)||{};const quantity=Math.max(0,num(el.querySelector('.p-qty').value)),unitCost=Math.max(0,num(el.querySelector('.p-price').value));return {id,name:item.name||'',unit:item.unit||'',quantity,unitCost,total:quantity*unitCost};});
+ return packagingRows;
+}
+function currentPackagingCost(itemId){const item=db.packagingCatalog.find(x=>x.id===itemId);return num(item?.unitCost);}
+function renderPackagingRows(){ $('packagingRows').innerHTML=packagingRowsHTML(); bindPackagingRows(); }
+function bindPackagingRows(){
+ document.querySelectorAll('.packaging-row').forEach(el=>{
+  const updateLine=()=>{const amount=num(el.querySelector('.p-qty').value)*num(el.querySelector('.p-price').value);el.nextElementSibling.textContent=`Thành tiền dòng: ${money(amount)}`;};
+  el.querySelector('.p-item').onchange=()=>{const item=db.packagingCatalog.find(x=>x.id===el.querySelector('.p-item').value);if(!item)return;el.querySelector('.p-qty-label').textContent=`Số lượng (${item.unit})`;el.querySelector('.p-price-label').textContent=`Đơn giá (đ/${item.unit})`;el.querySelector('.p-price').value=num(currentPackagingCost(item.id));updateLine();};
+  el.querySelector('.p-qty').addEventListener('input',updateLine);
+  el.querySelector('.p-price').addEventListener('input',updateLine);
+  el.querySelector('.p-price').addEventListener('change',()=>{const item=db.packagingCatalog.find(x=>x.id===el.querySelector('.p-item').value);if(item){item.unitCost=Math.max(0,num(el.querySelector('.p-price').value));saveDB();}});
+  el.querySelector('.remove-packaging').onclick=()=>{readPackagingRows();packagingRows.splice(num(el.dataset.row),1);if(!packagingRows.length)packagingRows.push({id:'',quantity:0,unitCost:0});renderPackagingRows();};
+ });
+}
+function readCalc(){const val=id=>num($(id)?.value);const mode=$('pMode')?.value||'detail';const rows=[...document.querySelectorAll('.color-row:not(.accessory-row):not(.packaging-row)')].map(el=>({color:el.querySelector('.c-color').value,grams:num(el.querySelector('.c-grams').value),priceKg:num(el.querySelector('.c-price').value)}));calcRows=rows;const avg=val('avgPrice')/1000;let filament=0,grams=0;if(mode==='detail'){for(const r of rows){filament+=r.grams*r.priceKg/1000;grams+=r.grams;}const extras=val('purge')+val('tower')+val('support');filament+=extras*avg;grams+=extras;}else{grams=rows.reduce((s,r)=>s+r.grams,0);filament=grams*avg;}
+const waste=filament*val('waste')/100;const hours=val('hours');const watts=val('watts');const energy=hours*watts/1000*val('electric');const depreciation=hours*val('depreciation');const labor=val('labor');const extra=val('extra');const accessories=readAccessoryRows().filter(x=>x.id&&x.quantity>0);const accessoryCost=accessories.reduce((sum,x)=>sum+x.total,0);const packaging=readPackagingRows().filter(x=>x.id&&x.quantity>0);const packagingCost=packaging.reduce((sum,x)=>sum+x.total,0);const direct=filament+waste+energy+depreciation+labor+extra+accessoryCost+packagingCost;const defect=Math.min(.9,val('defect')/100);const cost=direct/(1-defect||1);const fee=Math.min(.9,val('fees')/100),margin=Math.min(.9,val('margin')/100),den=1-fee-margin;const price=den>0?(cost+val('fixedFee'))/den:0;const actual=val('actualPrice');const actualProfit=actual>0?actual*(1-fee)-val('fixedFee')-cost:null;return {name:$('pName').value.trim(),sku:$('pSku').value.trim(),mode,rows,grams,filament,waste,energy,depreciation,labor,extra,accessories,accessoryCost,packaging,packagingCost,direct,cost,price,actual,actualProfit,feeRate:fee,marginRate:margin,fixedFee:val('fixedFee'),hours,watts,createdAt:new Date().toISOString()};}
+function calculate(){const d=readCalc();calcResult=d;$('calcOutput').innerHTML=`<div class="result-grid">
+<div class="result"><small>Giá vốn ước tính</small><b>${money(d.cost)}</b></div>
+<div class="result"><small>Giá bán đề xuất</small><b class="blue">${money(d.price)}</b></div>
+<div class="result"><small>Khối lượng nhựa</small><b>${d.grams.toFixed(2)} g</b></div>
+<div class="result"><small>Chi phí filament</small><b>${money(d.filament+d.waste)}</b></div>
+<div class="result"><small>Chi phí điện</small><b>${money(d.energy)}</b></div>
+<div class="result"><small>Chi phí phụ kiện</small><b>${money(d.accessoryCost)}</b></div>
+<div class="result"><small>Chi phí bao bì</small><b>${money(d.packagingCost)}</b></div>
+<div class="result"><small>Khấu hao + nhân công + phụ phí</small><b>${money(d.depreciation+d.labor+d.extra)}</b></div>
+</div>${d.accessories.length?`<div class="card" style="margin-top:12px;padding:12px;background:#0d1b2b"><b style="font-size:12px">Chi tiết phụ kiện đã tính</b><div style="margin-top:8px;display:grid;gap:6px">${d.accessories.map(a=>`<div class="row between tiny"><span>${esc(a.name)} · ${num(a.quantity)} ${esc(a.unit)} × ${money(a.unitCost)}</span><b style="color:var(--text)">${money(a.total)}</b></div>`).join('')}</div><div class="row between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>Tổng phụ kiện</b><b class="blue">${money(d.accessoryCost)}</b></div></div>`:''}${d.packaging.length?`<div class="card" style="margin-top:12px;padding:12px;background:#10251f;border-color:#426a57"><b style="font-size:12px;color:#9be0bd">Chi tiết bao bì đã tính</b><div style="margin-top:8px;display:grid;gap:6px">${d.packaging.map(a=>`<div class="row between tiny"><span>${esc(a.name)} · ${num(a.quantity)} ${esc(a.unit)} × ${money(a.unitCost)}</span><b style="color:var(--text)">${money(a.total)}</b></div>`).join('')}</div><div class="row between" style="margin-top:8px;padding-top:8px;border-top:1px solid #315443"><b>Tổng bao bì</b><b style="color:#9be0bd">${money(d.packagingCost)}</b></div></div>`:''}${d.actualProfit!==null?`<div class="notice ${d.actualProfit>=0?'success':'info'}" style="margin-top:12px">Lợi nhuận ước tính tại giá bán thực tế ${money(d.actual)}: <b>${money(d.actualProfit)}</b></div>`:''}
+<div class="tiny" style="margin-top:12px">Giá đề xuất đã tính phí theo doanh thu ${Math.round(d.feeRate*1000)/10}% và lợi nhuận mục tiêu ${Math.round(d.marginRate*1000)/10}%. Chưa bao gồm thuế nếu bạn chưa đưa vào cấu trúc chi phí.</div>`;}
+function productsHTML(){return `<div class="card"><div class="section-head" style="margin-top:0"><div><h2>Danh mục sản phẩm</h2><p>Sản phẩm đã lưu từ bộ tính giá hoặc nhập từ trình tạo STL</p></div><div class="row"><label class="btn small" for="manifestInput">↑ Nhập JSON từ STL Generator</label><input type="file" id="manifestInput" accept=".json" class="hidden"></div></div>
+${db.products.length?`<div class="table-wrap"><table><thead><tr><th>SKU</th><th>Sản phẩm</th><th>Khối lượng</th><th>Phụ kiện</th><th>Bao bì</th><th class="num">Giá vốn</th><th class="num">Giá đề xuất</th><th></th></tr></thead><tbody>${db.products.map((p,i)=>`<tr><td>${esc(p.sku||'—')}</td><td>${esc(p.name||'Chưa đặt tên')}<div class="tiny">${esc(p.source||'Tạo trong Business Manager')}</div></td><td>${num(p.grams).toFixed(2)} g</td><td>${(p.accessories||[]).length?`${(p.accessories||[]).map(a=>esc(a.name)).join(", ")}<div class="tiny">${money(p.accessoryCost||0)}</div>`:`<span class="tiny">—</span>`}</td><td>${(p.packaging||[]).length?`${(p.packaging||[]).map(a=>esc(a.name)).join(", " )}<div class="tiny">${money(p.packagingCost||0)}</div>`:`<span class="tiny">—</span>`}</td><td class="num">${money(p.cost)}</td><td class="num blue">${money(p.price)}</td><td><button class="btn danger small del-product" data-i="${i}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Chưa có sản phẩm. Hãy tính giá rồi lưu, hoặc nhập JSON từ STL Generator.</div>`}
+<div class="notice info" style="margin-top:14px">Để kết nối Image to 3D Keychain Generator, phiên bản tiếp theo sẽ bổ sung chức năng xuất “Product Manifest JSON” gồm SKU, tên mẫu, file STL/3MF, vật liệu, gram và thời gian in. Bản hiện tại đã có bộ nhập theo cấu trúc mẫu trong README.</div></div>`}
+function stockSummary(itemId){const batches=db.stockBatches.filter(b=>b.itemId===itemId&&num(b.qtyRemaining)>0);const qty=batches.reduce((sum,b)=>sum+num(b.qtyRemaining),0);const value=batches.reduce((sum,b)=>sum+num(b.qtyRemaining)*num(b.unitCost),0);return {qty,value,avgCost:qty>0?value/qty:0};}
+function currentAccessoryCost(itemId){const item=db.accessoryCatalog.find(x=>x.id===itemId);const stock=stockSummary(itemId);return stock.qty>0?stock.avgCost:num(item?.unitCost);}
+function stockItemName(itemId){return db.accessoryCatalog.find(x=>x.id===itemId)?.name||'Phụ kiện đã xóa';}
+function stockPlanIssue(itemId,quantity){const item=db.accessoryCatalog.find(x=>x.id===itemId);if(!item)throw Error('Không tìm thấy phụ kiện trong danh mục.');if(quantity<=0)throw Error('Số lượng xuất phải lớn hơn 0.');const batches=db.stockBatches.filter(b=>b.itemId===itemId&&num(b.qtyRemaining)>0).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id)));let remaining=quantity,total=0;const allocations=[];for(const batch of batches){if(remaining<=1e-8)break;const take=Math.min(remaining,num(batch.qtyRemaining));if(take>0){allocations.push({batchId:batch.id,quantity:take,unitCost:num(batch.unitCost)});total+=take*num(batch.unitCost);remaining-=take;}}if(remaining>1e-7){const stock=stockSummary(itemId);throw Error(`${item.name}: tồn ${stock.qty} ${item.unit}, cần ${quantity} ${item.unit}. Không đủ tồn kho nên chưa xuất bất kỳ phụ kiện nào.`);}return {itemId,quantity,total,unitCost:total/quantity,allocations};}
+function applyStockIssue(plan,meta){for(const a of plan.allocations){const batch=db.stockBatches.find(b=>b.id===a.batchId);if(batch)batch.qtyRemaining=Math.max(0,num(batch.qtyRemaining)-a.quantity);}db.stockMovements.push({id:uid(),date:meta.date||today(),type:'out',itemId:plan.itemId,quantity:plan.quantity,unitCost:plan.unitCost,total:plan.total,reason:meta.reason||'Xuất khác',sourceType:meta.sourceType||'manual',sourceId:meta.sourceId||'',sourceName:meta.sourceName||'',note:meta.note||'',allocations:plan.allocations});}
+function receiveStock(itemId,quantity,unitCost,meta={}){const item=db.accessoryCatalog.find(x=>x.id===itemId);if(!item)throw Error('Không tìm thấy phụ kiện.');if(quantity<=0)throw Error('Số lượng nhập phải lớn hơn 0.');if(unitCost<0)throw Error('Đơn giá không hợp lệ.');const batch={id:uid(),itemId,date:meta.date||today(),createdAt:new Date().toISOString(),qtyReceived:quantity,qtyRemaining:quantity,unitCost,supplier:meta.supplier||'',note:meta.note||'',source:meta.source||'Mua hàng'};db.stockBatches.push(batch);db.stockMovements.push({id:uid(),date:batch.date,type:'in',itemId,quantity,unitCost,total:quantity*unitCost,reason:batch.source,sourceType:'purchase',sourceName:batch.supplier,note:batch.note,batchId:batch.id});return batch;}
+function productStockPlans(product,productQty){if(!product||!Array.isArray(product.accessories)||!product.accessories.length)throw Error('Sản phẩm chưa có định mức phụ kiện. Hãy mở Tính giá, thêm phụ kiện rồi lưu lại sản phẩm.');const grouped={};for(const a of product.accessories){let itemId=a.id;if(!db.accessoryCatalog.some(x=>x.id===itemId)){const match=db.accessoryCatalog.find(x=>x.name.toLocaleLowerCase()===String(a.name||'').toLocaleLowerCase());itemId=match?.id;}if(!itemId)throw Error(`Không tìm thấy phụ kiện “${a.name||'không tên'}” trong danh mục.`);grouped[itemId]=(grouped[itemId]||0)+num(a.quantity)*productQty;}return Object.entries(grouped).map(([itemId,qty])=>stockPlanIssue(itemId,qty));}
+function inventoryHTML(){const items=db.accessoryCatalog||[];const summaries=items.map(item=>({item,...stockSummary(item.id)}));const totalValue=summaries.reduce((s,x)=>s+x.value,0);const low=summaries.filter(x=>num(x.item.minStock)>0&&x.qty<=num(x.item.minStock));const batches=[...db.stockBatches].filter(b=>num(b.qtyRemaining)>0).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,20);const movements=[...db.stockMovements].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).slice(0,30);const productOptions=db.products.filter(p=>(p.accessories||[]).length);return `<div class="grid stats">
+<div class="card"><h3>Mã phụ kiện</h3><div class="metric">${items.length}</div><div class="tiny">Số loại trong danh mục</div></div>
+<div class="card"><h3>Giá trị tồn kho</h3><div class="metric blue">${money(totalValue)}</div><div class="tiny">Theo giá vốn của các lô còn tồn</div></div>
+<div class="card"><h3>Phụ kiện sắp hết</h3><div class="metric ${low.length?'gold':'green'}">${low.length}</div><div class="tiny">Theo mức tồn tối thiểu bạn cài</div></div>
+<div class="card"><h3>Lô nhập còn tồn</h3><div class="metric">${db.stockBatches.filter(b=>num(b.qtyRemaining)>0).length}</div><div class="tiny">Theo dõi riêng từng lần nhập</div></div></div>
+<section class="card" style="margin:14px 0"><div class="section-head" style="margin-top:0"><div><h2 class="panel-title">Quản lý danh mục kho</h2><p>Thêm nhanh loại phụ kiện hoặc bao bì ngay tại tab Kho phụ kiện</p></div><div class="row"><button type="button" class="btn primary small" id="openAddAccessory">＋ Thêm phụ kiện</button><button type="button" class="btn success small" id="openAddPackaging">＋ Thêm bao bì</button></div></div>
+<form id="inventoryAccessoryForm" class="form-grid three hidden" style="margin-top:12px;padding:13px;border:1px dashed #3a5675;border-radius:12px"><div class="field"><label>Tên phụ kiện</label><input id="inventoryAccessoryName" placeholder="Ví dụ: Khoen inox 25 mm" required></div><div class="field"><label>Đơn vị tính</label><select id="inventoryAccessoryUnit"><option>cái</option><option>bộ</option><option>mét</option><option>cm</option><option>gói</option><option>cuộn</option></select></div><div class="field"><label>Giá mua mặc định (đ/đơn vị)</label><input id="inventoryAccessoryCost" type="number" min="0" step="1" value="0"></div><div class="row" style="grid-column:1/-1"><button class="btn primary small" type="submit">Lưu phụ kiện vào danh mục</button><button class="btn small" type="button" id="cancelInventoryAccessory">Hủy</button></div></form>
+<form id="inventoryPackagingForm" class="form-grid three hidden" style="margin-top:12px;padding:13px;border:1px dashed #47745d;border-radius:12px"><div class="field"><label>Tên bao bì</label><input id="inventoryPackagingName" placeholder="Ví dụ: Túi OPP 8 × 12 cm" required></div><div class="field"><label>Đơn vị tính</label><select id="inventoryPackagingUnit"><option>cái</option><option>bộ</option><option>mét</option><option>cm</option><option>gói</option><option>cuộn</option><option>tờ</option></select></div><div class="field"><label>Giá mua mặc định (đ/đơn vị)</label><input id="inventoryPackagingCost" type="number" min="0" step="1" value="0"></div><div class="row" style="grid-column:1/-1"><button class="btn success small" type="submit">Lưu bao bì vào danh mục</button><button class="btn small" type="button" id="cancelInventoryPackaging">Hủy</button></div></form>
+<div class="tiny" style="margin-top:8px">Phụ kiện sẽ xuất hiện trong danh mục tồn kho và form nhập kho. Bao bì được lưu vào danh mục bao bì, có thể chọn ở phần tính giá sản phẩm.</div></section>
+<div class="grid cols"><section class="card"><h2 class="panel-title">＋ Nhập kho phụ kiện</h2><form id="purchaseForm"><div class="form-grid">
+<div class="field"><label>Loại phụ kiện</label><select id="purchaseItem">${items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.unit)})</option>`).join('')}</select></div>
+<div class="field"><label>Ngày nhập</label><input id="purchaseDate" type="date" value="${today()}"></div>
+<div class="field"><label>Số lượng nhập</label><input id="purchaseQty" type="number" min="0.001" step="0.001" placeholder="Ví dụ: 100" required></div>
+<div class="field"><label>Đơn giá mua (đ / đơn vị)</label><input id="purchaseUnitCost" type="number" min="0" step="1" placeholder="Nhập giá trên hóa đơn" required></div>
+<div class="field"><label>Nhà cung cấp</label><input id="purchaseSupplier" placeholder="Tên nhà cung cấp"></div>
+<div class="field"><label>Loại nhập</label><select id="purchaseSource"><option>Mua hàng</option><option>Tồn đầu kỳ</option><option>Điều chỉnh tăng</option></select></div>
+<div class="field" style="grid-column:1/-1"><label>Ghi chú / mã hóa đơn</label><input id="purchaseNote" placeholder="Số hóa đơn, mã đơn hàng..."></div>
+<div class="field"><label>Kênh thanh toán</label><select id="purchaseChannel"><option>Tiền mặt</option><option>Ngân hàng</option><option>Khác</option></select></div>
+<div class="field"><label>Trạng thái thanh toán</label><select id="purchasePayment"><option value="paid">Đã thanh toán</option><option value="pending">Chưa thanh toán</option></select></div>
+<div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px"><input id="purchaseRecordExpense" type="checkbox" checked style="width:auto"> Ghi khoản mua này vào sổ chi thu</label><small>Bỏ chọn nếu nhập tồn đầu kỳ hoặc không muốn ghi chi phí lần nữa.</small></div></div>
+<div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Nhập kho và lưu lô</button></div></form></section>
+<section class="card"><h2 class="panel-title">Xuất phụ kiện theo sản phẩm</h2><form id="productIssueForm"><div class="form-grid">
+<div class="field" style="grid-column:1/-1"><label>Sản phẩm có định mức phụ kiện</label><select id="issueProduct"><option value="">-- Chọn sản phẩm --</option>${productOptions.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.sku?' · '+esc(p.sku):''}</option>`).join('')}</select></div>
+<div class="field"><label>Số sản phẩm</label><input id="issueProductQty" type="number" min="1" step="1" value="1"></div>
+<div class="field"><label>Xuất kho tại công đoạn</label><select id="issueType"><option value="production">Sản xuất / lắp ráp</option><option value="sale">Bán hàng (nếu chưa xuất lúc sản xuất)</option></select></div>
+<div class="field"><label>Ngày xuất</label><input id="issueDate" type="date" value="${today()}"></div>
+<div class="field" style="grid-column:1/-1"><label>Ghi chú / mã đơn hàng</label><input id="issueNote" placeholder="Ví dụ: Đơn Shopee #1234"></div></div>
+<div class="notice info" style="margin-top:12px">Hệ thống nhân định mức phụ kiện đã lưu trong sản phẩm với số lượng sản phẩm, kiểm tra đủ tồn rồi mới xuất đồng loạt theo FIFO (lô nhập cũ trước). Chọn một thời điểm xuất cho mỗi sản phẩm: nếu đã xuất khi sản xuất thì không xuất lại khi bán.</div>
+<div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Kiểm tra và xuất kho</button></div></form></section></div>
+<div class="grid cols"><section class="card"><h2 class="panel-title">Xuất kho khác / hỏng / mất</h2><form id="manualIssueForm"><div class="form-grid">
+<div class="field"><label>Phụ kiện</label><select id="manualItem">${items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.unit)})</option>`).join('')}</select></div>
+<div class="field"><label>Số lượng xuất</label><input id="manualQty" type="number" min="0.001" step="0.001" required></div>
+<div class="field"><label>Lý do</label><select id="manualReason"><option>Hỏng / lỗi</option><option>Mất / thất thoát</option><option>Dùng thử / mẫu</option><option>Điều chỉnh giảm</option><option>Khác</option></select></div>
+<div class="field"><label>Ngày xuất</label><input id="manualDate" type="date" value="${today()}"></div>
+<div class="field" style="grid-column:1/-1"><label>Ghi chú</label><input id="manualNote" placeholder="Mô tả lý do xuất kho"></div></div><div class="row" style="margin-top:14px"><button class="btn warn" type="submit">Ghi nhận xuất kho</button><button class="btn" type="button" data-go="cost">＋ Tạo loại phụ kiện</button></div></form></section>
+<section class="card"><h2 class="panel-title">Cách tính giá vốn tồn kho</h2><div class="notice success">Mỗi lần nhập được lưu thành một lô riêng. Khi xuất, phần mềm trừ lô cũ trước (FIFO) và tính giá xuất theo đúng giá của từng lô đã dùng.</div><p class="tiny" style="margin-top:12px">Giá vốn bình quân còn tồn được dùng làm giá phụ kiện mặc định trong màn hình Tính giá. Bạn vẫn có thể sửa đơn giá thủ công khi cần. Dữ liệu kho nằm trong cùng bản sao lưu JSON.</p><button class="btn small" id="exportStockCSV" style="margin-top:6px">↓ Xuất báo cáo kho CSV</button></section></div>
+<div class="section-head"><div><h2>Tồn kho theo danh mục</h2><p>Điều chỉnh mức tồn tối thiểu để nhận diện phụ kiện sắp hết</p></div></div>
+<div class="card">${items.length?`<div class="table-wrap"><table><thead><tr><th>Phụ kiện</th><th>Đơn vị</th><th class="num">Tồn hiện tại</th><th class="num">Giá vốn bình quân</th><th class="num">Giá trị tồn</th><th class="num">Mức tối thiểu</th><th>Trạng thái</th><th></th></tr></thead><tbody>${summaries.map(x=>`<tr><td>${esc(x.item.name)}</td><td>${esc(x.item.unit)}</td><td class="num">${num(x.qty).toLocaleString('vi-VN',{maximumFractionDigits:3})}</td><td class="num">${money(x.qty?x.avgCost:x.item.unitCost)}</td><td class="num">${money(x.value)}</td><td class="num"><input class="min-stock" data-id="${esc(x.item.id)}" type="number" min="0" step="0.001" value="${num(x.item.minStock)}" style="width:90px;background:#0d1929;color:white;border:1px solid #334760;border-radius:7px;padding:6px"></td><td>${num(x.item.minStock)>0&&x.qty<=num(x.item.minStock)?'<span class="pill gold">Sắp hết</span>':x.qty>0?'<span class="pill green">Còn hàng</span>':'<span class="pill">Hết hàng</span>'}</td><td><button class="btn small save-min-stock" data-id="${esc(x.item.id)}">Lưu</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có loại phụ kiện. Hãy thêm trong màn hình Tính giá.</div>'}</div>
+<div class="section-head"><div><h2>Các lô nhập còn tồn</h2><p>20 lô gần nhất còn số lượng</p></div></div>
+<div class="card">${batches.length?`<div class="table-wrap"><table><thead><tr><th>Ngày nhập</th><th>Phụ kiện</th><th class="num">SL ban đầu</th><th class="num">SL còn</th><th class="num">Đơn giá</th><th>Nhà cung cấp</th><th>Ghi chú</th></tr></thead><tbody>${batches.map(b=>{const item=items.find(x=>x.id===b.itemId)||{};return `<tr><td>${esc(b.date||'')}</td><td>${esc(item.name||'Đã xóa')}</td><td class="num">${num(b.qtyReceived).toLocaleString('vi-VN',{maximumFractionDigits:3})}</td><td class="num">${num(b.qtyRemaining).toLocaleString('vi-VN',{maximumFractionDigits:3})} ${esc(item.unit||'')}</td><td class="num">${money(b.unitCost)}</td><td>${esc(b.supplier||'—')}</td><td>${esc(b.note||b.source||'—')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Chưa có lô nhập kho.</div>'}</div>
+<div class="section-head"><div><h2>Lịch sử nhập / xuất</h2><p>30 biến động gần nhất, có lý do và giá trị</p></div></div>
+<div class="card">${movements.length?`<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Phụ kiện</th><th class="num">Số lượng</th><th class="num">Giá vốn / đơn vị</th><th class="num">Thành tiền</th><th>Phân bổ lô FIFO</th><th>Nguồn / lý do</th><th>Ghi chú</th></tr></thead><tbody>${movements.map(m=>{const item=items.find(x=>x.id===m.itemId)||{};return `<tr><td>${esc(m.date||'')}</td><td><span class="pill ${m.type==='in'?'green':'gold'}">${m.type==='in'?'Nhập':'Xuất'}</span></td><td>${esc(item.name||'Đã xóa')}</td><td class="num">${num(m.quantity).toLocaleString('vi-VN',{maximumFractionDigits:3})} ${esc(item.unit||'')}</td><td class="num">${money(m.unitCost)}</td><td class="num">${money(m.total)}</td><td class="tiny">${m.allocations?.length?m.allocations.map(a=>{const batch=db.stockBatches.find(b=>b.id===a.batchId);return `${esc(batch?.date||'lô')} · ${num(a.quantity)} × ${money(a.unitCost)}`}).join('<br>'):esc(m.batchId||'—')}</td><td>${esc(m.reason||m.sourceName||'—')}<div class="tiny">${esc(m.sourceName||'')}</div></td><td>${esc(m.note||'—')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Chưa có phát sinh kho.</div>'}</div>`;}
+function cashbookHTML(){return `<div class="grid cols"><section class="card"><h2 class="panel-title">Thêm giao dịch</h2><form id="txForm">
+<div class="form-grid"><div class="field"><label>Loại giao dịch</label><select id="txType"><option value="income">Khoản thu</option><option value="expense">Khoản chi</option></select></div>
+<div class="field"><label>Ngày</label><input id="txDate" type="date" value="${today()}"></div>
+<div class="field"><label>Danh mục</label><select id="txCategory"></select></div>
+<div class="field"><label>Số tiền (đ)</label><input id="txAmount" type="number" min="0" placeholder="0" required></div>
+<div class="field" style="grid-column:1/-1"><label>Nội dung / ghi chú</label><input id="txNote" placeholder="Ví dụ: Đơn Shopee #1234"></div>
+<div class="field"><label>Kênh / tài khoản</label><select id="txChannel"><option>Tiền mặt</option><option>Ngân hàng</option><option>Shopee</option><option>Facebook / Zalo</option><option>TikTok</option><option>Khác</option></select></div>
+<div class="field"><label>Trạng thái</label><select id="txStatus"><option value="paid">Đã thu / đã chi</option><option value="pending">Chưa thanh toán</option></select></div></div>
+<div class="row" style="margin-top:14px"><button class="btn primary" type="submit">＋ Lưu giao dịch</button></div></form></section>
+<section class="card"><h2 class="panel-title">Tổng hợp sổ thu chi</h2>${(()=>{const t=totals();return `<div class="result-grid"><div class="result"><small>Tổng thu</small><b class="green">${money(t.income)}</b></div><div class="result"><small>Tổng chi</small><b class="red">${money(t.expense)}</b></div><div class="result"><small>Chênh lệch</small><b>${money(t.income-t.expense)}</b></div></div>`})()}<div class="notice info" style="margin-top:14px">Ghi nhận doanh thu bán hàng theo giá trị bán hàng trước khi trừ phí sàn. Ghi phí Shopee, quảng cáo và vận chuyển thành khoản chi riêng để không làm thiếu doanh thu tính thuế.</div></section></div>
+<div class="section-head"><div><h2>Lịch sử giao dịch</h2><p>Quản lý các khoản thu và chi</p></div><button class="btn small" id="exportTx">↓ Xuất CSV</button></div>
+${db.transactions.length?`<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Nội dung</th><th>Kênh</th><th>Trạng thái</th><th class="num">Số tiền</th><th></th></tr></thead><tbody>${[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td><span class="pill ${x.type==='income'?'green':'gold'}">${x.type==='income'?'Thu':'Chi'}</span></td><td>${esc(x.category)}</td><td>${esc(x.note||'—')}</td><td>${esc(x.channel||'—')}</td><td>${x.status==='paid'?'Đã thanh toán':'Chưa thanh toán'}</td><td class="num ${x.type==='income'?'green':'red'}">${money(x.amount)}</td><td><button class="btn danger small del-tx" data-id="${x.id}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Chưa có giao dịch nào.</div>`}`}
+function reportsHTML(){const t=totals(),byCat={};db.transactions.filter(x=>x.type==='expense'&&x.status!=='pending').forEach(x=>byCat[x.category]=(byCat[x.category]||0)+num(x.amount));const max=Math.max(1,...Object.values(byCat));return `<div class="grid stats"><div class="card"><h3>Doanh thu bán hàng</h3><div class="metric blue">${money(salesTotal())}</div></div><div class="card"><h3>Tổng thu</h3><div class="metric green">${money(t.income)}</div></div><div class="card"><h3>Tổng chi</h3><div class="metric red">${money(t.expense)}</div></div><div class="card"><h3>Chênh lệch dòng tiền</h3><div class="metric">${money(t.income-t.expense)}</div></div></div>
+<div class="grid cols"><section class="card"><h2 class="panel-title">Chi phí theo danh mục</h2>${Object.keys(byCat).length?`<div class="bar-list">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b style="text-align:right">${money(v)}</b></div>`).join('')}</div>`:`<div class="empty">Chưa có dữ liệu chi phí.</div>`}</section>
+<section class="card"><h2 class="panel-title">Sản phẩm có giá bán đề xuất</h2>${db.products.length?`<div class="table-wrap"><table><thead><tr><th>Sản phẩm</th><th class="num">Giá vốn</th><th class="num">Giá bán</th></tr></thead><tbody>${db.products.slice(0,8).map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${money(p.cost)}</td><td class="num blue">${money(p.price)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Chưa có sản phẩm được lưu.</div>`}</section></div>
+<div class="section-head"><div><h2>Xuất báo cáo</h2><p>Tải dữ liệu để lưu trữ hoặc tiếp tục xử lý bằng Excel</p></div></div><div class="card"><div class="row"><button class="btn primary" id="reportCSV">Xuất tổng hợp CSV</button><button class="btn" id="reportPrint">In / Lưu PDF</button><button class="btn" id="reportJSON">Sao lưu toàn bộ JSON</button></div></div>`}
+function taxHTML(){const year=new Date().getFullYear(),rev=salesThisYear(),threshold=num(db.settings.threshold)||1000000000;return `<div class="notice info">Quy tắc mặc định trong bản MVP: năm 2026, ngưỡng doanh thu không phải nộp GTGT/TNCN là 1 tỷ đồng/năm. Đây là bản ước tính, cần xác nhận nhóm ngành và phương pháp tính với cơ quan thuế hoặc kế toán.</div>
+<div class="grid cols" style="margin-top:14px"><section class="card"><h2 class="panel-title">Thông tin tính thuế</h2><div class="form-grid">
+<div class="field"><label>Năm tính thuế</label><select id="taxYear"><option>${year}</option><option>${year-1}</option><option>${year+1}</option></select></div>
+<div class="field"><label>Nhóm hoạt động</label><select id="taxActivity"><option value="manufacturing">Sản xuất hàng hóa</option><option value="distribution">Phân phối / bán lại hàng hóa</option><option value="service">Dịch vụ</option><option value="other">Hoạt động kinh doanh khác</option></select></div>
+<div class="field"><label>Phương pháp TNCN</label><select id="taxMethod"><option value="revenue">Tính theo tỷ lệ trên doanh thu</option><option value="income">Tính theo thu nhập tính thuế</option></select></div>
+<div class="field"><label>Doanh thu bán hàng trong sổ (đ)</label><input id="taxRevenue" type="number" value="${rev}" min="0"></div>
+<div class="field"><label>Chi phí liên quan (đ)</label><input id="taxCosts" type="number" value="${totals().expense}" min="0"></div>
+<div class="field"><label>Ngưỡng doanh thu (đ)</label><input id="taxThreshold" type="number" value="${threshold}" min="0"></div>
+</div><div class="row" style="margin-top:14px"><button class="btn primary" id="calcTax">Tính nghĩa vụ thuế dự kiến</button><button class="btn" id="taxCSV">Xuất dữ liệu thuế CSV</button></div></section>
+<section class="card"><h2 class="panel-title">Kết quả ước tính</h2><div id="taxOutput" class="empty">Nhấn “Tính nghĩa vụ thuế dự kiến” để xem kết quả.</div></section></div>
+<div class="card" style="margin-top:14px"><h2 class="panel-title">Hồ sơ và biểu mẫu cần chuẩn bị</h2><div class="bar-list">
+<div class="row between"><span>Doanh thu năm từ 1 tỷ đồng trở xuống</span><span class="pill">Mẫu 01/TKN-CNKD</span></div>
+<div class="row between"><span>Doanh thu năm trên 1 tỷ đồng</span><span class="pill gold">Mẫu 01/CNKD</span></div>
+<div class="row between"><span>Thông tin tài khoản / ví điện tử</span><span class="pill">Mẫu 01/BK-STK</span></div>
+<div class="row between"><span>Hàng tồn kho, máy móc, thiết bị (trường hợp áp dụng)</span><span class="pill">Mẫu 01/BK-HTK</span></div>
+</div><p class="tiny" style="margin-top:12px">Danh sách mẫu tham chiếu theo hướng dẫn thủ tục thuế năm 2026. Bản MVP chỉ xuất bảng dữ liệu tổng hợp, chưa tạo tờ khai điện tử đúng khuôn mẫu chính thức và chưa kết nối nộp thuế.</p></div>`}
+function aiHTML(){return `<div class="notice info">LETI AI trong bản MVP kết nối trực tiếp với Ollama chạy trên chính máy tính. Không cần API key thương mại. Mặc định dùng qwen3:1.7b. Kết nối này dùng chung mô hình local của LETI trên Windows nhưng chưa đồng bộ bộ nhớ LETI 0.1.</div>
+<div class="grid cols" style="margin-top:14px"><section class="card"><h2 class="panel-title">Trợ lý kinh doanh</h2><div class="chat"><div class="chat-log" id="chatLog"><div class="bubble ai">Xin chào! Tôi là trợ lý kinh doanh local. Bạn có thể hỏi về doanh thu, chi phí, giá vốn, lợi nhuận và tình hình thuế từ dữ liệu hiện có trong ứng dụng.</div></div><div class="chat-input"><input id="chatPrompt" placeholder="Ví dụ: Phân tích tình hình kinh doanh tháng này..."><button class="btn primary" id="sendAI">Gửi</button></div></div></section>
+<section class="card"><h2 class="panel-title">Kết nối mô hình local</h2><div class="form-grid"><div class="field" style="grid-column:1/-1"><label>Ollama endpoint</label><input id="ollamaUrl" value="http://localhost:11434/api/chat"></div><div class="field" style="grid-column:1/-1"><label>Tên model</label><input id="ollamaModel" value="qwen3:1.7b"></div></div><div class="row" style="margin-top:12px"><button class="btn" id="saveAI">Lưu cấu hình</button><button class="btn success" id="testAI">Kiểm tra kết nối</button></div><p class="tiny" id="aiStatus" style="margin-top:12px">Trạng thái: chưa kiểm tra kết nối.</p><div class="notice" style="margin-top:14px">Nếu gặp lỗi CORS trên Windows, xem hướng dẫn cấu hình OLLAMA_ORIGINS trong README. Không mở cổng Ollama ra Internet.</div></section></div>`}
+function settingsHTML(){return `<div class="grid cols"><section class="card"><h2 class="panel-title">Thông tin hộ kinh doanh</h2><div class="form-grid">
+<div class="field"><label>Tên cửa hàng / thương hiệu</label><input id="setName" value="${esc(db.settings.businessName||'')}"></div><div class="field"><label>Mã số thuế</label><input id="setTaxId" value="${esc(db.settings.taxId||'')}"></div>
+<div class="field"><label>Ngưỡng doanh thu tham chiếu (đ)</label><input id="setThreshold" type="number" value="${num(db.settings.threshold)||1000000000}"></div><div class="field"><label>Giá điện mặc định (đ/kWh)</label><input id="setElectric" type="number" value="${num(db.settings.electricityPrice)||3000}"></div>
+<div class="field" style="grid-column:1/-1"><label>Máy in chính</label><input id="setMachine" value="${esc(db.settings.machine||'Bambu Lab A1 Combo + AMS Lite')}"></div></div><div class="row" style="margin-top:14px"><button class="btn primary" id="saveSettings">Lưu cài đặt</button></div></section>
+<section class="card"><h2 class="panel-title">Dữ liệu và sao lưu</h2><div class="row"><button class="btn primary" id="settingsBackup">Xuất JSON</button><label class="btn" for="settingsImport">Nhập JSON</label><input id="settingsImport" type="file" accept=".json" class="hidden"></div><div class="notice info" style="margin-top:14px">Web Online 1.0.1: dữ liệu lưu cục bộ và đồng bộ lên Supabase sau khi đăng nhập. Hãy sao lưu JSON định kỳ; khi đổi thiết bị, đăng nhập cùng tài khoản để tải dữ liệu cloud.</div><div class="section-head"><div><h2>Trạng thái hệ thống</h2><p>Thông tin phiên bản</p></div></div><div class="tiny">Ứng dụng: 3D Print Business Manager Web Online 1.0.1<br>Kho dữ liệu: Supabase + local cache<br>Đồng bộ: Cloud sync / RLS<br>Máy in: ${esc(db.settings.machine||'Chưa cấu hình')}<br>AI: Ollama local (tùy chọn)<br>Thuế: Bộ quy tắc tham chiếu 2026</div></section></div>`}
+function salesThisYear(){const y=String(new Date().getFullYear());return salesTotal(db.transactions.filter(x=>String(x.date||'').startsWith(y)))}
+function bind(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.go)));
+ if(tab==='cost'){
+  $('addColor').onclick=()=>{readCalc();calcRows.push({color:'PLA mới',grams:0,priceKg:320000});$('colorRows').innerHTML=colorRowsHTML();bindColorRemove();};
+  bindColorRemove();bindAccessoryRows();$('calcBtn').onclick=calculate;
+  $('addAccessory').onclick=()=>{readAccessoryRows();const item=db.accessoryCatalog[0];if(!item)return alert('Hãy tạo danh mục phụ kiện trước.');const blank=accessoryRows.findIndex(x=>!x.id);const row={id:item.id,quantity:1,unitCost:num(currentAccessoryCost(item.id))};if(blank>=0)accessoryRows[blank]=row;else accessoryRows.push(row);renderAccessoryRows();};
+  $('addAccessoryType').onclick=()=>$('newAccessoryForm').classList.toggle('hidden');
+  $('cancelAccessoryType').onclick=()=>$('newAccessoryForm').classList.add('hidden');
+  $('saveAccessoryType').onclick=()=>{const name=$('newAccessoryName').value.trim(),unit=$('newAccessoryUnit').value,unitCost=Math.max(0,num($('newAccessoryCost').value));if(!name)return alert('Vui lòng nhập tên phụ kiện.');const duplicate=db.accessoryCatalog.find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase());if(duplicate)return alert('Tên phụ kiện này đã có trong danh mục. Hãy chọn lại ở danh sách.');readAccessoryRows();const item={id:uid(),name,unit,unitCost,minStock:0};db.accessoryCatalog.push(item);const blank=accessoryRows.findIndex(x=>!x.id);const row={id:item.id,quantity:1,unitCost:item.unitCost};if(blank>=0)accessoryRows[blank]=row;else accessoryRows.push(row);saveDB();$('newAccessoryName').value='';$('newAccessoryCost').value='0';$('newAccessoryForm').classList.add('hidden');renderAccessoryRows();};
+  bindPackagingRows();
+  $('addPackaging').onclick=()=>{readPackagingRows();const item=db.packagingCatalog[0];if(!item)return alert('Hãy tạo danh mục bao bì trước.');const blank=packagingRows.findIndex(x=>!x.id);const row={id:item.id,quantity:1,unitCost:num(currentPackagingCost(item.id))};if(blank>=0)packagingRows[blank]=row;else packagingRows.push(row);renderPackagingRows();};
+  $('addPackagingType').onclick=()=>$('newPackagingForm').classList.toggle('hidden');
+  $('cancelPackagingType').onclick=()=>$('newPackagingForm').classList.add('hidden');
+  $('savePackagingType').onclick=()=>{const name=$('newPackagingName').value.trim(),unit=$('newPackagingUnit').value,unitCost=Math.max(0,num($('newPackagingCost').value));if(!name)return alert('Vui lòng nhập tên bao bì.');const duplicate=db.packagingCatalog.find(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase());if(duplicate)return alert('Tên bao bì này đã có trong danh mục. Hãy chọn lại ở danh sách.');readPackagingRows();const item={id:uid(),name,unit,unitCost};db.packagingCatalog.push(item);const blank=packagingRows.findIndex(x=>!x.id);const row={id:item.id,quantity:1,unitCost:item.unitCost};if(blank>=0)packagingRows[blank]=row;else packagingRows.push(row);saveDB();$('newPackagingName').value='';$('newPackagingCost').value='0';$('newPackagingForm').classList.add('hidden');renderPackagingRows();};
+  $('saveProduct').onclick=()=>{const d=calculateAndGet();if(!d.name){alert('Vui lòng nhập tên sản phẩm.');return;}db.products.unshift({...d,id:uid(),source:'Tạo trong Business Manager'});saveDB();accessoryRows=[{id:'',quantity:0,unitCost:0}];packagingRows=[{id:'',quantity:0,unitCost:0}];alert('Đã lưu sản phẩm.');setTab('products');};
+  $('pMode').onchange=()=>{const total=$('pMode').value==='total';$('purge').disabled=total;$('tower').disabled=total;$('support').disabled=total;};
+ }
+ if(tab==='inventory'){
+  const toggleInventoryForm=(showId,hideId)=>{ $(showId).classList.remove('hidden'); $(hideId).classList.add('hidden'); };
+  $('openAddAccessory').onclick=()=>toggleInventoryForm('inventoryAccessoryForm','inventoryPackagingForm');
+  $('openAddPackaging').onclick=()=>toggleInventoryForm('inventoryPackagingForm','inventoryAccessoryForm');
+  $('cancelInventoryAccessory').onclick=()=>{ $('inventoryAccessoryForm').classList.add('hidden'); $('inventoryAccessoryName').value=''; };
+  $('cancelInventoryPackaging').onclick=()=>{ $('inventoryPackagingForm').classList.add('hidden'); $('inventoryPackagingName').value=''; };
+  $('inventoryAccessoryForm').onsubmit=e=>{e.preventDefault();const name=$('inventoryAccessoryName').value.trim(),unit=$('inventoryAccessoryUnit').value,unitCost=Math.max(0,num($('inventoryAccessoryCost').value));if(!name)return; if(db.accessoryCatalog.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Tên phụ kiện đã tồn tại trong danh mục.');db.accessoryCatalog.push({id:uid(),name,unit,unitCost,minStock:0});saveDB();alert('Đã thêm phụ kiện vào danh mục kho.');render();};
+  $('inventoryPackagingForm').onsubmit=e=>{e.preventDefault();const name=$('inventoryPackagingName').value.trim(),unit=$('inventoryPackagingUnit').value,unitCost=Math.max(0,num($('inventoryPackagingCost').value));if(!name)return;if(db.packagingCatalog.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Tên bao bì đã tồn tại trong danh mục.');db.packagingCatalog.push({id:uid(),name,unit,unitCost});saveDB();alert('Đã thêm bao bì vào danh mục.');render();};
+  $('purchaseSource').onchange=()=>{$('purchaseRecordExpense').checked=$('purchaseSource').value==='Mua hàng';};
+  $('purchaseForm').onsubmit=e=>{e.preventDefault();try{const itemId=$('purchaseItem').value,qty=num($('purchaseQty').value),unitCost=num($('purchaseUnitCost').value),date=$('purchaseDate').value||today(),source=$('purchaseSource').value,supplier=$('purchaseSupplier').value.trim(),note=$('purchaseNote').value.trim();const batch=receiveStock(itemId,qty,unitCost,{date,source,supplier,note});if($('purchaseRecordExpense').checked){db.transactions.push({id:uid(),type:'expense',date,category:'Phụ kiện',amount:qty*unitCost,note:`${source}: ${stockItemName(itemId)} · ${qty} ${db.accessoryCatalog.find(x=>x.id===itemId)?.unit||''}${supplier?' · '+supplier:''}${note?' · '+note:''}`,channel:$('purchaseChannel').value,status:$('purchasePayment').value,stockBatchId:batch.id});}saveDB();alert(`Đã nhập ${qty} ${db.accessoryCatalog.find(x=>x.id===itemId)?.unit||''} ${stockItemName(itemId)}. Giá trị lô: ${money(qty*unitCost)}.`);render();}catch(err){alert(err.message);}};
+  $('productIssueForm').onsubmit=e=>{e.preventDefault();try{const product=db.products.find(p=>p.id===$('issueProduct').value);const qty=num($('issueProductQty').value);if(!product)throw Error('Vui lòng chọn sản phẩm.');if(!Number.isInteger(qty)||qty<=0)throw Error('Số sản phẩm phải là số nguyên lớn hơn 0.');const plans=productStockPlans(product,qty);const date=$('issueDate').value||today(),reason=$('issueType').value==='sale'?'Bán hàng':'Sản xuất / lắp ráp',sourceId=uid(),sourceName=`${product.name||'Sản phẩm'}${product.sku?' · '+product.sku:''} × ${qty}`;for(const plan of plans)applyStockIssue(plan,{date,reason,sourceType:$('issueType').value,sourceId,sourceName,note:$('issueNote').value.trim()});saveDB();alert(`Đã xuất kho phụ kiện cho ${sourceName}. Tổng giá vốn phụ kiện: ${money(plans.reduce((sum,x)=>sum+x.total,0))}.`);render();}catch(err){alert(err.message);}};
+  $('manualIssueForm').onsubmit=e=>{e.preventDefault();try{const itemId=$('manualItem').value,qty=num($('manualQty').value),plan=stockPlanIssue(itemId,qty);applyStockIssue(plan,{date:$('manualDate').value||today(),reason:$('manualReason').value,sourceType:'manual',sourceName:'Xuất kho thủ công',note:$('manualNote').value.trim()});saveDB();alert(`Đã ghi nhận xuất ${qty} ${db.accessoryCatalog.find(x=>x.id===itemId)?.unit||''} ${stockItemName(itemId)}.`);render();}catch(err){alert(err.message);}};
+  document.querySelectorAll('.save-min-stock').forEach(b=>b.onclick=()=>{const item=db.accessoryCatalog.find(x=>x.id===b.dataset.id);const field=document.querySelector(`.min-stock[data-id="${b.dataset.id}"]`);if(item&&field){item.minStock=Math.max(0,num(field.value));saveDB();render();}});
+  $('exportStockCSV').onclick=()=>downloadCSV('bao-cao-kho-phu-kien.csv',[['Ngày','Loại','Phụ kiện','Số lượng','Đơn vị','Giá vốn/đơn vị','Thành tiền','Phân bổ lô','Lý do','Nguồn','Ghi chú'],...db.stockMovements.map(m=>{const item=db.accessoryCatalog.find(x=>x.id===m.itemId)||{};return [m.date,m.type==='in'?'Nhập':'Xuất',item.name||'Đã xóa',m.quantity,item.unit||'',m.unitCost,m.total,m.allocations?.map(a=>`${a.batchId}:${a.quantity}@${a.unitCost}`).join(' | ')||m.batchId||'',m.reason,m.sourceName,m.note];}),[],['Phụ kiện','Đơn vị','Tồn hiện tại','Giá vốn bình quân','Giá trị tồn','Mức tối thiểu'],...db.accessoryCatalog.map(x=>{const st=stockSummary(x.id);return [x.name,x.unit,st.qty,st.avgCost,st.value,x.minStock||0];})]);
+ }
+ if(tab==='cashbook'){
+  const fill=()=>{const income=$('txType').value==='income';$('txCategory').innerHTML=(income?['Bán hàng','Thu khác','Hoàn tiền từ nhà cung cấp']:['Filament','Phụ kiện','Điện','Phí sàn / thanh toán','Quảng cáo','Vận chuyển','Bao bì / đóng gói','Nhân công','Máy móc / khấu hao','Bảo trì / sửa chữa','Thuế / phí','Chi khác']).map(x=>`<option>${x}</option>`).join('');};fill();$('txType').onchange=fill;
+  $('txForm').onsubmit=e=>{e.preventDefault();const amount=num($('txAmount').value);if(amount<=0)return alert('Số tiền phải lớn hơn 0.');db.transactions.push({id:uid(),type:$('txType').value,date:$('txDate').value||today(),category:$('txCategory').value,amount,note:$('txNote').value.trim(),channel:$('txChannel').value,status:$('txStatus').value});saveDB();render();};
+  $('exportTx').onclick=()=>downloadCSV('so-thu-chi.csv',[['Ngày','Loại','Danh mục','Nội dung','Kênh','Trạng thái','Số tiền'],...db.transactions.map(x=>[x.date,x.type,x.category,x.note,x.channel,x.status,x.amount])]);
+  document.querySelectorAll('.del-tx').forEach(b=>b.onclick=()=>{if(confirm('Xóa giao dịch này?')){db.transactions=db.transactions.filter(x=>x.id!==b.dataset.id);saveDB();render();}});
+ }
+ if(tab==='products'){
+  document.querySelectorAll('.del-product').forEach(b=>b.onclick=()=>{if(confirm('Xóa sản phẩm?')){db.products.splice(num(b.dataset.i),1);saveDB();render();}});
+  $('manifestInput').onchange=importManifest;
+ }
+ if(tab==='tax'){
+  $('calcTax').onclick=calculateTax;$('taxCSV').onclick=()=>{const r=taxCalculation();downloadCSV('bao-cao-thue-du-kien.csv',[['Chỉ tiêu','Giá trị'],['Năm',$('taxYear').value],['Nhóm hoạt động',$('taxActivity').selectedOptions[0].text],['Phương pháp TNCN',$('taxMethod').selectedOptions[0].text],['Doanh thu',r.revenue],['Ngưỡng',r.threshold],['GTGT dự kiến',r.vat],['TNCN dự kiến',r.pit],['Tổng thuế dự kiến',r.vat+r.pit]])};
+ }
+ if(tab==='reports'){$('reportCSV').onclick=()=>downloadCSV('bao-cao-tong-hop.csv',[['Chỉ tiêu','Giá trị'],['Doanh thu bán hàng',salesTotal()],['Tổng thu',totals().income],['Tổng chi',totals().expense],['Chênh lệch',totals().income-totals().expense],['Số sản phẩm',db.products.length]]);$('reportPrint').onclick=()=>window.print();$('reportJSON').onclick=backup;$('reportJSON').onclick=backup;}
+ if(tab==='settings'){$('saveSettings').onclick=()=>{db.settings.businessName=$('setName').value;db.settings.taxId=$('setTaxId').value;db.settings.threshold=num($('setThreshold').value)||1000000000;db.settings.electricityPrice=num($('setElectric').value)||3000;db.settings.machine=$('setMachine').value;saveDB();alert('Đã lưu cài đặt.');render();};$('settingsBackup').onclick=backup;$('settingsImport').onchange=restore;}
+ if(tab==='ai'){
+  $('saveAI').onclick=()=>{localStorage.setItem('3dpm_ollama_url',$('ollamaUrl').value);localStorage.setItem('3dpm_ollama_model',$('ollamaModel').value);$('aiStatus').textContent='Đã lưu cấu hình local.';};
+  $('testAI').onclick=testOllama;$('sendAI').onclick=sendAI;$('chatPrompt').onkeydown=e=>{if(e.key==='Enter')sendAI();};
+  $('ollamaUrl').value=localStorage.getItem('3dpm_ollama_url')||'http://localhost:11434/api/chat';$('ollamaModel').value=localStorage.getItem('3dpm_ollama_model')||'qwen3:1.7b';
+ }
+}
+function bindColorRemove(){document.querySelectorAll('.remove-row').forEach(b=>b.onclick=()=>{readCalc();calcRows.splice(num(b.closest('.color-row').dataset.row),1);$('colorRows').innerHTML=colorRowsHTML();bindColorRemove();});}
+function calculateAndGet(){calculate();return calcResult;}
+function taxCalculation(){const activity=$('taxActivity').value,method=$('taxMethod').value,rev=num($('taxRevenue').value),threshold=num($('taxThreshold').value);const rates={manufacturing:{vat:.03,pit:.015},distribution:{vat:.01,pit:.005},service:{vat:.05,pit:.02},other:{vat:.02,pit:.01}}[activity];let vat=0,pit=0,pitBase=0,pitRate=rates.pit;if(rev>threshold){vat=rev*rates.vat;if(method==='revenue'){pitBase=Math.max(0,rev-threshold);pit=pitBase*pitRate;}else{const costs=num($('taxCosts').value);pitBase=Math.max(0,rev-costs);pitRate=rev<=3000000000?.15:rev<=50000000000?.17:.20;pit=pitBase*pitRate;}}return {revenue:rev,threshold,vat,pit,pitBase,pitRate,rates,method,activity};}
+function calculateTax(){const r=taxCalculation();const below=r.revenue<=r.threshold;$('taxOutput').innerHTML=`<div class="result-grid"><div class="result"><small>Doanh thu năm</small><b>${money(r.revenue)}</b></div><div class="result"><small>GTGT dự kiến</small><b>${money(r.vat)}</b></div><div class="result"><small>TNCN dự kiến</small><b>${money(r.pit)}</b></div></div><div class="notice ${below?'success':'info'}" style="margin-top:12px">${below?'Doanh thu hiện nằm trong ngưỡng tham chiếu không phải nộp GTGT/TNCN. Vẫn cần kiểm tra các nghĩa vụ kê khai, đăng ký và hồ sơ khác.':'Doanh thu đã vượt ngưỡng tham chiếu. GTGT ước tính tính trên toàn bộ doanh thu; TNCN được tính theo phương pháp đã chọn.'}</div><div class="tiny" style="margin-top:12px">Căn cứ ước tính: GTGT ${(r.rates.vat*100).toFixed(1)}%; TNCN ${r.method==='revenue'?(r.rates.pit*100).toFixed(2)+'% trên phần doanh thu vượt ngưỡng':(r.pitRate*100).toFixed(1)+'% trên thu nhập tính thuế'}; phần doanh thu vượt ngưỡng: ${money(Math.max(0,r.revenue-r.threshold))}. Vui lòng xác nhận phân loại ngành và phương pháp với cơ quan thuế/kế toán.</div>`;}
+function importManifest(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const m=JSON.parse(rd.result);if(!m.name&&!m.productName)throw Error('Thiếu tên sản phẩm');db.products.unshift({id:uid(),name:m.name||m.productName,sku:m.sku||'',source:m.source||'STL Generator',fileName:m.fileName||m.file?.name||'',fileType:m.fileType||'',grams:num(m.totalGrams||m.grams),cost:num(m.estimatedCost),price:num(m.suggestedPrice),materials:m.materials||[],printTimeMinutes:num(m.printTimeMinutes),manifest:m});saveDB();render();alert('Đã nhập thông tin sản phẩm.');}catch(err){alert('Không đọc được JSON: '+err.message);}};rd.readAsText(f);}
+function buildContext(){const t=totals();return JSON.stringify({business:db.settings.businessName,year:new Date().getFullYear(),salesRevenue:salesThisYear(),totalIncome:t.income,totalExpense:t.expense,cashDifference:t.income-t.expense,products:db.products.map(p=>({name:p.name,sku:p.sku,cost:p.cost,price:p.price,grams:p.grams,accessoryCost:p.accessoryCost||0,accessories:p.accessories||[],packagingCost:p.packagingCost||0,packaging:p.packaging||[]})),recentTransactions:db.transactions.slice(-12).map(x=>({date:x.date,type:x.type,category:x.category,amount:x.amount,note:x.note})),taxThreshold:db.settings.threshold,accessoryInventory:db.accessoryCatalog.map(item=>({name:item.name,unit:item.unit,...stockSummary(item.id),minStock:item.minStock||0})),packagingCatalog:db.packagingCatalog,recentStockMovements:db.stockMovements.slice(-20)},null,2);}
+function addBubble(text,type){const d=document.createElement('div');d.className='bubble '+type;d.textContent=text;$('chatLog').appendChild(d);$('chatLog').scrollTop=$('chatLog').scrollHeight;}
+async function testOllama(){const url=$('ollamaUrl').value,model=$('ollamaModel').value;$('aiStatus').textContent='Đang kiểm tra...';try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:'Trả lời đúng một từ: OK'}],stream:false})});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();$('aiStatus').textContent='Kết nối thành công. Model phản hồi: '+(d.message?.content||'OK').slice(0,80);}catch(e){$('aiStatus').textContent='Không kết nối được: '+e.message+'. Kiểm tra Ollama, model và CORS trong README.';}}
+async function sendAI(){const prompt=$('chatPrompt').value.trim();if(!prompt)return;$('chatPrompt').value='';addBubble(prompt,'user');const url=$('ollamaUrl').value,model=$('ollamaModel').value;addBubble('Đang suy nghĩ bằng mô hình local…','ai');const log=$('chatLog');const pending=log.lastChild;try{const system=`Bạn là LETI Business Assistant, trợ lý kinh doanh cho cửa hàng in 3D. Chỉ phân tích dữ liệu được cung cấp. Không tự bịa số liệu, không tự khẳng định kết quả thuế là tư vấn pháp lý. Nếu thiếu dữ liệu hãy nói rõ. Tính toán tài chính phải nêu công thức. Dữ liệu kinh doanh hiện tại:\n${buildContext()}`;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:prompt}],stream:false,options:{temperature:.3}})});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();pending.textContent=d.message?.content||'Mô hình không trả về nội dung.';}catch(e){pending.textContent='Chưa kết nối được Ollama: '+e.message+'. Hãy kiểm tra Ollama đang chạy, model đã tải và cấu hình CORS. Xem README.';}}
+function backup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});downloadBlob('3d-print-business-backup.json',blob);}
+function restore(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.transactions||!d.products)throw Error('File không đúng cấu trúc');db=normalizeDB(d);saveDB();alert('Đã nhập dữ liệu.');render();}catch(err){alert('Không nhập được: '+err.message);}};r.readAsText(f);}
+function downloadBlob(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+function downloadCSV(name,rows){const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(name,new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));}
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('backupBtn').onclick=backup;$('quickAddBtn').onclick=()=>setTab('cashbook');$('importFile').onchange=restore;
+render();
+window.__reloadBusinessDB=()=>{db=loadDB();render();};
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+<script src="./supabase-config.js"></script>
+<script type="module" src="./supabase-auth.js"></script>
 </body></html>
